@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-28T09:45:00+08:00",
+  "updated_at": "2026-11-29T09:24:33+08:00",
   "digests": [
+    {
+      "date": "2026-11-29",
+      "item_count": 8,
+      "on_focus_count": 8,
+      "top_headline": "State Space Attention learns which past chunks to keep in a bounded memory read by softmax attention; constant inference memory",
+      "json": "digests/2026-11-29.json",
+      "md": "digests/2026-11-29.md"
+    },
     {
       "date": "2026-11-28",
       "item_count": 8,

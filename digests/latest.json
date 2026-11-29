@@ -1,157 +1,162 @@
 {
   "schema_version": 1,
-  "date": "2026-11-28",
-  "generated_at": "2026-11-28T09:45:00+08:00",
-  "notes": "Saturday in Taipei: no new arXiv batch. The newest listing on arxiv.org/list/cs.CL/new is still Thursday 26 Nov 2026 (no Friday-dated listing appeared, consistent with the US Thanksgiving holiday), so today leans on papers from that batch not yet covered and on this week's model releases. cs.LG coverage rests on arxiv.org/list/cs.LG/recent, which showed only the first 50 of 271 entries for Thu 26 Nov (titles only); the other 221 were not read. Skipped (fetch declined or not approved): arxiv.org/list/cs.LG/new, huggingface.co/papers/2611.34923, and the arxiv.org/abs pages for 2611.33896 (Looped Models are Fast Multi-Token Predictors), 2611.33625 (State Space Attention), 2611.34092, 2611.34397 and 2611.33823; a retry of 2611.33896 and 2611.33625 via other URLs was also declined. Those papers are not covered except 2611.33823, which rests on the cs.CL listing abstract. Hugging Face Daily Papers was covered only through the trending page. Release trackers checked (af.net November tracker, benchlm.ai, opper.ai, llm-stats.com) list nothing new dated 27-28 Nov. Not included: PrismML 'Ternary Bonsai 2.5 27B' (listed by af.net for 24 Nov, but the only primary pages found describe the July Ternary Bonsai 27B and September Bonsai 2 releases, so the 2.5 version could not be verified); JetBrains Mellum 2.1 (an October release despite a 26 Nov tracker entry); llama.cpp/ggml 1.0 (released 13 Nov per i-scoop.eu coverage).",
+  "date": "2026-11-29",
+  "generated_at": "2026-11-29T09:24:33+08:00",
+  "notes": "Sunday in Taipei: no new arXiv batch (arXiv does not announce Friday or Saturday evenings US Eastern). Today leans on cs.LG/cs.CL/cs.AR papers from the 20-25 Nov submissions that earlier digests did not cover, found through web search and read on their arXiv abstract pages; paper details rest on the abstracts only, not the full papers. Skipped: the cs.LG listing fetch (arxiv.org/list/cs.LG/new) was declined, so no listing was read today; arxiv.org/pdf/2611.28550 (CCAMoE, offloaded MoE inference) failed with a site rate limit and was not retried. Hugging Face Daily Papers was not covered (searches returned only third-party mirrors). Release trackers checked (aibriefing.io, tooldirectory.ai, digestai.news, llmgateway.io, pricepertoken.com) list little dated 26-29 Nov. Sber GigaChat 4 is included from secondary coverage because no Hugging Face card or official post turned up in search. Not included: vLLM v0.34.0 (seen only on aggregators; the GitHub releases page fetched today still showed v0.33.0 as latest); NVIDIA Nemotron 3.5 Parse and a DFlash2 speculator (26 Nov per digestai.news, no primary page found); GENTEL Lab EVA RNA-design model (off focus, secondary only); PyTorch blogs on fused normalization kernels and Helion on TPU (published in July 2026). Seen but not included: SPARE compact-state linear-attention decoding (2611.07552, 6 Nov, 2.55x decoding speedup).",
   "items": [
     {
-      "id": "mixture-of-loops-transformer",
+      "id": "state-space-attention",
       "kind": "paper",
-      "title": "Mixture-of-Loops Transformer",
-      "url": "https://github.com/hustvl/MoLT",
-      "source": "GitHub (hustvl) / arXiv cs.LG",
-      "category": "architecture",
-      "on_focus": true,
-      "headline": "MoLT: looped Transformer passes KV memory across loops; U-MoLT claims 1.7x token efficiency vs OLMo3 at 700M on 400B tokens",
-      "summary": "Looped Transformers reuse shared layers across loops but pay for it in efficiency; the paper asks what should be passed between loops. It introduces Mixture-of-Loops Attention (MoLA), which treats KV as memory across depths and loops. MoLT-R keeps the residual stream and reads local KV across loops; MoLT-KV restarts each loop from the embeddings and reads current-loop local KV plus preceding-loop memory KV at earlier positions. 'Loop forcing' allows parallel training and single-traversal Mixture-of-Loops decoding. U-MoLT splits memory construction (a downward encoder) from prediction readout (an upward cross-attention-only decoder) and can skip unused decoder traversals at inference without changing predictions.",
-      "result": "Per the README: with 400B-token pretraining against OLMo3 baselines, U-MoLT reaches 1.7x validation cross-entropy token efficiency at 700M; downstream average 62.6 vs 61.2 for OLMo3-1.5B, and 62.2 vs 60.1 for a 3B MoE (660M active), where 10-domain perplexity improves by 0.75 and 10-task accuracy by 2.1 points. Continued pretraining of Qwen3.5-0.8B-Base for 100B tokens gives 1.4x mean token efficiency. At ~113M parameters, U-MoLT with MoL-Hybrid-2 decoding runs at 996.6 ms vs 1,000.6 ms for non-looped OLMo3.",
-      "critique": "Details come from the GitHub README; the arXiv abstract page and the full paper were not read (the HF paper page fetch was declined). Training compute is not reported. The latency comparison is at ~113M parameters only and shows parity rather than a speedup. Only a minimal S-size U-MoLT implementation and a fused MoLA Triton kernel are released; MoLT-R, MoLT-KV, MoL-Hybrid decoding and the large-scale recipes are still TODO, and no checkpoints are listed, so the 700M-3B results cannot yet be reproduced.",
-      "authors": [
-        "Lianghui Zhu",
-        "Shijie Wang",
-        "Xinggang Wang",
-        "Jinze Bai",
-        "Bo Wang",
-        "Xiang Bai"
-      ],
-      "arxiv_id": "2611.34923"
-    },
-    {
-      "id": "looptitan-parameter-revisit-moe",
-      "kind": "paper",
-      "title": "LoopTitan: What Does Parameter Revisit Buy a Mixture-of-Experts?",
-      "url": "https://arxiv.org/html/2611.34821",
+      "title": "State Space Attention: Learning Context-Dependent Memory Retention",
+      "url": "https://arxiv.org/abs/2611.33625",
       "source": "arXiv",
       "category": "architecture",
       "on_focus": true,
-      "headline": "LoopTitan: in looped MoEs, parameter revisit adds ~nothing (+0.7 mBPB); gains come from shape, residual scaling and the optimizer",
-      "summary": "An ablation study of looped mixture-of-experts. Reported gains of looped MoEs over standard MoEs confound parameter revisit with network shape and residual scaling. The authors build non-revisit controls with the same shape, expert layout and residual scaling but independent parameters, plus a deeper control at equal parameters and compute (18 layers of width 1280, 42 experts per layer instead of 64). They show residual scaling is equivalent to an optimizer setting. They release the LoopTitan codebase, which unifies nine published looped recipes and checks parameter, compute and KV-cache budgets, and LoopTitan-Base, a standard MoE that matches the looped recipe under Muon without revisit.",
-      "result": "At 1.3B stored / 0.2B active parameters and 5B tokens (mBPB, negative is better): the looped MoE beats MoE-12 by -6.3 under AdamW, but the non-revisit control gets -7.0, so revisit alone contributes +0.7 (noise band ±2.1). Shape change accounts for -4.5 and expert layout plus residual scaling for -2.6. Switching MoE-12 to Muon alone gives -23.6, 3.7x the AdamW looped-recipe gain. Under Muon, adding one visit (+31% compute) gains 11.5 vs 10.4 for the deeper control, of which revisit explains 1.1. LoopTitan-Base is within 0.2 mBPB of the looped MoE.",
-      "critique": "Small scale: main runs are 1.3B/0.2B-active on 5B tokens, with larger checks at 3.0B/0.5B-active on 12-24B tokens and longer runs on a single seed; conclusions may not hold at frontier token counts. Only the first ~40K of ~885K characters were read verbatim, so the main results table was not checked. Results are loss (mBPB) only, with no downstream or inference-latency evaluation in the part read. GPU-hours are not stated, and no repository URL appeared in the read text.",
+      "headline": "State Space Attention learns which past chunks to keep in a bounded memory read by softmax attention; constant inference memory",
+      "summary": "Bounded-memory attention models usually fix the retention rule (e.g. keep the most recent tokens, as in a sliding-window Transformer). SSA makes the rule learned: a scorer rescores chunks of past representations against new context and the current memory and decides which bounded set to keep, and a standard attention reader reads that memory. A fixed-context Transformer is the special case that always keeps the most recent tokens. Scorer and reader are trained jointly, with supervised samples generated during training (called 'recovery'). The authors pretrain and post-train 400M-parameter models and measure cost scaling.",
+      "result": "Per the abstract: matches or comes within a few points of full attention on most retrieval, variable-tracking, multi-hop reasoning and language-modeling tasks; beats a same-budget Transformer on every long-context retrieval task evaluated; matches or outperforms a Transformer with about 4x its readable memory budget. The largest remaining gap to full attention at small scale is on RULER.",
+      "critique": "Largest models are 400M parameters, so behaviour at LLM scale is unknown. The abstract gives no wall-clock or throughput numbers, and the scorer adds compute that is not quantified there. Baselines are described by category (recurrent models, bounded-memory attention) and not named in the abstract. RULER, the standard long-context benchmark, is exactly where it still trails full attention.",
       "authors": [
-        "Zichen Tian",
-        "Yudong Lu",
-        "Xuansheng Wu"
+        "Ege Çakar",
+        "Cengiz Pehlevan"
       ],
-      "arxiv_id": "2611.34821"
+      "arxiv_id": "2611.33625"
     },
     {
-      "id": "krafton-raon-1-mini",
-      "kind": "release",
-      "title": "KRAFTON Raon-1 mini (28.8B-A4.3B hybrid Raon Delta Attention + Gated MLA MoE)",
-      "url": "https://huggingface.co/KRAFTON/Raon-1-mini",
-      "source": "Hugging Face model card (KRAFTON)",
-      "category": "architecture",
-      "on_focus": true,
-      "headline": "KRAFTON Raon-1 mini: 28.8B-total / 4.3B-active MoE, 18 linear RDA + 7 Gated MLA layers, 262K context, Apache 2.0",
-      "summary": "Final release of the Raon-1 mini model, which the card says was trained from scratch; the af.net release tracker dates it 26 Nov. It has 25 layers in a 3:1 hybrid: 18 Raon Delta Attention (RDA) layers, a linear-attention variant that 'decouples the erase and write gates of Kimi Delta Attention' and keeps a fixed-size state, and 7 Gated MLA layers, the only ones with a KV cache (~8 KiB/token in BF16). It uses no positional encoding (NoPE), 128 routed experts with 6 routed + 1 shared active, a 4-stream 'Raon-mHC' residual, and a 259,840-token vocabulary. Native context is 262,144 tokens. It ships MXFP8, NVFP4, GGUF and MLX variants and a DFlash2 speculative-decoding draft.",
-      "result": "Card highlights: AIME 2026 96.7, HMMT Feb 2026 87.1, GPQA Diamond 86.0, MultiChallenge 64.9 and BrowseComp Plus 55.9. The card says the last two lead the compared MoE models (Qwen3.6 35B-A3B, Gemma 4 26B-A4B, Flint 40B-A2.5B, Inkling 2 Mini). A 256K-token request needs 2.0 GiB of KV cache and fits on one 24 GB GPU with NVFP4 weights. The earlier preview card reported up to a 2.18x DFlash2 speculative-decoding speedup on GSM8K on B300.",
-      "critique": "All numbers are self-reported. The full benchmark table on the final card is an image whose values could not be read, so only the highlights are given. Training tokens and compute are not stated, and there is no technical report, so RDA's decoupled gates and Raon-mHC have no published ablations. The card is inconsistent on memory: the highlights say 256K context runs in 20 GiB, the memory section says 24 GB. The final card gives no speculative-decoding speedup number.",
-      "authors": [
-        "KRAFTON AI"
-      ]
-    },
-    {
-      "id": "aleph-alpha-kolibri-1-1",
-      "kind": "release",
-      "title": "Aleph Alpha Kolibri 1.1 (75B-A3.44B MoE with sparse attention)",
-      "url": "https://huggingface.co/Aleph-Alpha/Kolibri-1.1",
-      "source": "Hugging Face model card (Aleph Alpha)",
-      "category": "efficiency",
-      "on_focus": true,
-      "headline": "Aleph Alpha Kolibri 1.1: 75B/3.44B-active MoE switches to 4:1 sliding-window:sparse attention; overall 73.2 vs 66.6 for Kolibri 1",
-      "summary": "An update to the English/German Kolibri 1 MoE, released 23 Nov per the card. It continues from a Kolibri 1 checkpoint (20T pre-training + 3.42T mid-training tokens) and replaces the global GQA layers with sparse attention in a 4:1 sliding-window:sparse layout. The card intro says this is for cheaper long contexts; per the truncated part of the card, each query attends 2,048 selected keys with shared KV. It has 2 dense + 48 MoE layers (384 routed experts, 6 selected, 1 shared) and was trained with Muon. New stages were added: 805B mid-training tokens and 201B long-context tokens, then new SFT/RL with reasoning-effort levels. Native context is 262,144 tokens, extrapolatable to 1,048,576. Apache 2.0.",
-      "result": "Card post-training table, Kolibri 1.1 vs Kolibri 1.0: overall 73.2 vs 66.6, GPQA Diamond 87.1 vs 84.7, LiveCodeBench v6 93.0 vs 85.4, SWE-Bench Verified 70.4 vs 64.0, BrowseComp 34.8 vs 31.9, Tau3-Bench (Banking) 28.6 vs 38.7. The strongest compared model, Qwen3.8 Flash Next, scores 80.1 overall. Measured cost is 0.21 GPU-hours per 1,000 eval tasks vs 0.72 for Kolibri 1.0 (vLLM, one 8xB200 node, 8-bit weights). The Kolibri 1.1 phases used 5.52e22 FLOPs on top of the base checkpoint.",
-      "critique": "Self-reported. The cost-per-task figure mixes the attention change with different reasoning lengths after new post-training, so it does not isolate the sparse-attention gain, and no serving throughput or latency numbers are given. The card page was truncated, so the sparse-attention details and the long-context RULER figures rest on a model summary. Some scores regress (Tau3-Bench Banking, Tau2 Telecom), and it trails Qwen3.8 Flash Next and GLM-5.3 Flash on most rows. There is no dedicated Kolibri 1.1 technical report.",
-      "authors": [
-        "Aleph Alpha Research"
-      ]
-    },
-    {
-      "id": "any-rate-half-bit-quantization",
+      "id": "braid-moe",
       "kind": "paper",
-      "title": "Any-Rate: Half-Bit Multi-Precision LLM Quantization with Coded Bit-Planes",
-      "url": "https://arxiv.org/html/2611.34402v1",
-      "source": "arXiv",
-      "category": "efficiency",
-      "on_focus": true,
-      "headline": "Any-Rate: one PTQ checkpoint serves 2-8-bit LLM weights in half-bit steps over 2-4 bits via Hamming-coded bit-planes",
-      "summary": "Nested multi-precision quantization derives several precisions from one checkpoint by reading leading bit-planes, but existing methods offer only integer widths and degrade at 2 bits. Any-Rate is post-training quantization that constrains some bit-planes to extended Hamming [8,4,4] codewords over blocks of 8 weights, so each coded plane costs 0.5 bits/weight. A UHHHHHH layout (one unconstrained plane plus six coded planes) yields 2, 2.5, 3, 3.5 and 4-bit modes, and residual planes extend it to 5-8 bits. One lookup table per row is shared across modes, and all modes are encoded jointly with per-mode error feedback.",
-      "result": "Abstract: across four LLMs, state of the art among multi-precision methods at 2 and 3 bits. It keeps 69% of FP16 accuracy at 2 bits and is within one point of the best at 4 bits, against Any-Precision LLM, AnyBCQ and MatGPTQ. Decoding speed is about the same as existing kernels, and an LPDDR energy model estimates up to 27% less energy at equal accuracy. From the summarized body (not verbatim): Llama-3.1-8B-Instruct at 2 bits decodes at 142.4 tok/s vs 141.6 for Any-Precision LLM on an RTX 5070 Ti.",
-      "critique": "Models are small (Qwen2.5-3B, Gemma-3-4b-it, Llama-3.1-8B-Instruct, Phi-4 14B), so the method is untested on large MoEs. 69% of FP16 accuracy at 2 bits is still a large loss. The energy saving is an estimate from memory traffic, not a measurement. It trails MatGPTQ (3/4/8) slightly at 4 bits. Only ~40K of ~466K characters were read verbatim, so the main tables were not checked. Code: github.com/hoonki2002/Any-Rate.",
-      "authors": [
-        "Hoonki Lee",
-        "Haechan Shin",
-        "Hyuntaek Jung"
-      ],
-      "arxiv_id": "2611.34402"
-    },
-    {
-      "id": "llift-svd-compression-prep",
-      "kind": "paper",
-      "title": "Learning to Be Truncated: Preparing LLM Checkpoints for SVD Compression",
-      "url": "https://arxiv.org/abs/2611.34667",
-      "source": "arXiv",
-      "category": "efficiency",
-      "on_focus": true,
-      "headline": "LLift prepares one LLM checkpoint so a single SVD can be truncated to several compression ratios without per-ratio fine-tuning",
-      "summary": "SVD-based LLM compression usually needs fine-tuning or weight correction, repeated for every compression ratio. LLift fine-tunes a low-rank approximation at one ratio, using the original model as teacher. It then merges the learned updates back into the original weights while keeping the complementary components that were excluded from the training forward pass. SVD is applied once to the prepared model's target matrices, and the decompositions are reused at different truncation ranks.",
-      "result": "The abstract gives no numbers. It reports accuracy gains across three compression ratios on LLaMA-7B from a single prepared model, and says the gains extend across model families, sizes and SVD operators.",
-      "critique": "Only the abstract was read, and it states no figures, baselines or compute. The headline experiment uses LLaMA-7B, an old base model. The abstract does not say whether perplexity and accuracy hold up at aggressive ratios or how it compares with SVD-LLM-style methods. No code is linked.",
-      "authors": [
-        "Chenyue Fang",
-        "Danila Mishin",
-        "Babak Falsafi"
-      ],
-      "arxiv_id": "2611.34667"
-    },
-    {
-      "id": "pitfalls-dependency-ready-decoding-mdlm",
-      "kind": "paper",
-      "title": "Pitfalls of Dependency-Ready Decoding for Masked Diffusion Language Models",
-      "url": "https://arxiv.org/abs/2611.33823",
+      "title": "Breaking Routing And Inter-device Dependencies in Mixture-of-Experts",
+      "url": "https://arxiv.org/abs/2611.32572",
       "source": "arXiv",
       "category": "inference",
       "on_focus": true,
-      "headline": "Masked diffusion LMs: an attention-based dependency-ready decoding order collapses to left-to-right, per analysis paper",
-      "summary": "Examines decoding-order policies for masked diffusion language models, where the order in which tokens are unmasked governs how many tokens can be committed in parallel. Per the abstract, the authors find that an attention-based 'dependency-ready' decoder's order collapses to left-to-right, and they prove a margin-based result for Maximum-Margin decoding. The implication that this undercuts the parallelism diffusion LMs are meant to provide is this digest's reading, not a claim quoted from the abstract.",
-      "result": "The abstract reports no quantitative results; its findings are qualitative (order collapse) plus a theoretical margin-based guarantee for Maximum-Margin decoding.",
-      "critique": "Based on the cs.CL listing abstract only; the abstract page fetch was declined. No numbers, models or speed/quality trade-offs are given in the abstract, so the practical impact on decoding throughput is unknown. It is unclear which diffusion LMs and benchmarks were used.",
+      "headline": "BRAID-MoE overlaps expert dispatch/combine with attention via laddered residuals and early routing; up to 1.37x decode on Qwen3-30B-A3B",
+      "summary": "In expert-parallel MoE, all-to-all dispatch and combine sit on the critical path because routing depends on the current layer's attention output. BRAID-MoE combines laddered residual connections with early routing so expert communication can run on a separate stream, overlapping with attention compute. It can be trained from scratch or used to adapt an existing MoE checkpoint with limited training.",
+      "result": "Validation loss rises 1% (0.4B-A0.1B) and 0.5% (2.5B-A0.5B) versus sequential training at matched compute on Qwen3-shaped MoEs. On a converted Qwen3-30B-A3B: up to 1.29x prefill and 1.37x decode speedup, and at least 1.12x across the tested workloads and expert-parallel configurations on one or two 4xH100 nodes; reported to beat competing overlap strategies in all tested settings.",
+      "critique": "From-scratch training evidence stops at 2.5B total parameters. The competing overlap strategies are not named in the abstract. Quality of the converted Qwen3-30B-A3B is not quantified there, and the adaptation budget is described only as limited. Multi-node results stop at two 4-GPU nodes, where communication is less dominant than in large EP deployments.",
       "authors": [
-        "Lina Berrayana",
-        "Christopher Malon",
-        "Yoichi Ishibashi"
+        "John Zarka",
+        "Danyal Ahmed",
+        "Eugene Belilovsky",
+        "Edouard Oyallon"
       ],
-      "arxiv_id": "2611.33823"
+      "arxiv_id": "2611.32572"
     },
     {
-      "id": "cot-vector-projection-reasoning-transfer",
+      "id": "near-far-attention",
       "kind": "paper",
-      "title": "Lightweight Reasoning Transfer via Chain-of-Thought Vector Projection",
-      "url": "https://arxiv.org/abs/2611.34183",
+      "title": "Near-Far Attention: Region-Aware Sparse Retrieval for Long-Context LLM Decoding",
+      "url": "https://arxiv.org/abs/2611.30554",
       "source": "arXiv",
-      "category": "training",
+      "category": "inference",
       "on_focus": true,
-      "headline": "CoT-vector projection moves a teacher's reasoning steering vector into a smaller student's residual stream, no distillation run",
-      "summary": "A lightweight alternative to distilling reasoning into a smaller model: a teacher-side 'CoT Vector' (a steering direction associated with chain-of-thought behaviour) is projected into the residual-stream space of a smaller student. The listing abstract describes transfer through the student's activations rather than a full distillation run; how and where the projected vector is applied is not detailed in the abstract as read.",
-      "result": "Per the abstract: +10.37 to +21.98 accuracy points on GSM8K and MATH across teacher-student settings. On four code benchmarks, +3.23 to +4.67 pass@1 for a Qwen2.5-7B-Instruct student and up to +9.65 for base Qwen2.5-7B.",
-      "critique": "From the listing abstract only. Gains are relative to the unsteered student, not to standard logit or on-policy distillation or to simply prompting for CoT, so whether this beats cheap baselines is unclear. Students are ~7B Qwen2.5 models, and the abstract does not say how the projection is learned or how much data it needs. It is borderline on focus: it is reasoning transfer via activation steering, not compression.",
+      "headline": "Near-Far Attention: training-free sparse KV retrieval with a distance-aware page selector; 2.97x decoding vs FlashInfer on Qwen3-8B at 512K",
+      "summary": "Training-free sparse attention for decoding. A prefill-time gate skips whole regions, lightweight calibration-free features score pages and tokens, and a two-level selector scores near and far pages differently under one shared token budget. Works with GQA and MLA models.",
+      "result": "On Qwen3-8B at 512K context: up to 5.49x attention-operator speedup and 2.97x end-to-end decoding speedup over FlashInfer, with task quality described as comparable to full attention across model families.",
+      "critique": "The abstract gives no accuracy numbers and does not name the sparse-attention baselines (e.g. Quest-style page selection) it compares with. Speedups are 'up to' figures at a single extreme context length on one 8B model. The 7-page paper is short for the claimed coverage of model families and GQA/MLA. Submitted 23 Nov, so a few days older than the usual window.",
       "authors": [
-        "Yulin Qi",
-        "Shuo Xu",
-        "Shuxia Lin"
+        "YuanShuo Wang",
+        "Jianchao Tan",
+        "Lei Gong",
+        "Teng Wang",
+        "Wenqi Lou",
+        "Xuehai Zhou"
       ],
-      "arxiv_id": "2611.34183"
+      "arxiv_id": "2611.30554"
+    },
+    {
+      "id": "draft-calibration-specdec",
+      "kind": "paper",
+      "title": "Draft Calibration for Speculative Decoding: Accelerating LLM Serving by Matching Draft and Target Distributions",
+      "url": "https://arxiv.org/abs/2611.33111",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "Draft models in speculative decoding are underconfident; post-hoc temperature or token-wise calibration raises acceptance length up to ~10%",
+      "summary": "The paper observes that draft models are generally underconfident compared with the target model, which lowers acceptance. It applies post-hoc calibration to the draft distribution, using standard temperature scaling and a token-wise calibration, without retraining the drafter or changing the target.",
+      "result": "Up to approximately 10% longer acceptance length with almost no extra cost across tasks, per the abstract.",
+      "critique": "The only number is an 'up to' acceptance-length gain. The abstract reports no wall-clock speedup, no specific draft/target pairs, and no comparison with drafters trained to maximize acceptance (e.g. on-policy drafter training). Whether the gain survives tree or EAGLE/DFlash-style drafters is not stated.",
+      "authors": [
+        "Yuxing Liu",
+        "Wei Zuo",
+        "Walid Krichene",
+        "Tong Zhang",
+        "Li Zhang"
+      ],
+      "arxiv_id": "2611.33111"
+    },
+    {
+      "id": "mxfp4-ptq-interactions",
+      "kind": "paper",
+      "title": "MXFP4 for LLM Inference: Complementary Post-Training Quantization Techniques and Their Interactions",
+      "url": "https://arxiv.org/abs/2611.32873",
+      "source": "arXiv",
+      "category": "efficiency",
+      "on_focus": true,
+      "headline": "MXFP4 PTQ study over 6 LLMs: rotation helps MXFP4 more than NVFP4; MXFP6 activations with MXFP4 weights recover most 4-bit loss",
+      "summary": "A composability study of post-training quantization for microscaling formats (MXFP6, MXFP4, NVFP4) across six LLMs, varying Hadamard rotation granularity, the PTQ algorithm and the scale-selection strategy. It introduces Midmax, a calibration-free scale-selection rule for power-of-two block scales that reduces clipping error.",
+      "result": "Per the abstract: best recipes are format dependent; MXFP4 gains substantially from rotation and error-correcting PTQ while NVFP4 gains less from rotation; Midmax improves accuracy in a majority of MXFP4 configurations; MXFP6 activations with MXFP4 weights match or exceed an in-house BF16 baseline on Llama-3.1-8B; adding an NVFP4-style per-tensor macroscale to MXFP4 does not improve average accuracy.",
+      "critique": "The abstract gives no accuracy numbers, so the size of each effect is not stated. The BF16 reference is an in-house baseline, not a public checkpoint. The study is about accuracy; there are no throughput or kernel measurements, and MXFP6 activations change the hardware cost compared with pure W4A4.",
+      "authors": [
+        "Natalia Frumkin",
+        "Alireza Khodamoradi",
+        "Kristof Denolf",
+        "Eric Dellinger",
+        "Stuart Biles"
+      ],
+      "arxiv_id": "2611.32873"
+    },
+    {
+      "id": "distill-to-loop-dit",
+      "kind": "paper",
+      "title": "Distill to Loop: Turning Pretrained Diffusion Transformers into Looped Models with Adjustable Depth",
+      "url": "https://arxiv.org/html/2611.31977",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "Dooop distills SD3-medium into a looped DiT with ~37% of its parameters that matches the teacher's 4-metric average at 2-4 loops",
+      "summary": "Converts a pretrained, non-looped diffusion transformer into a looped student initialised from the teacher's blocks. Distillation is framed as fixed-point iteration toward the teacher, with each loop treated as an ODE step in depth. This allows any loop count at test time, higher-order solvers along depth, and 'loop guidance' that uses a lower-loop output as the weak model for guidance.",
+      "result": "On SD3-medium, a student with about 37% of the teacher's parameters matches the teacher's average over GenEval, ImageReward, PickScore and HPSv2.1 with 2-4 loops; two loops use about 58% of the teacher's compute. On a four-step SD3-medium, loop guidance raises the four-metric average from 88.2 to 99.2, with compute going from 7.21 to 7.79 TFLOPs.",
+      "critique": "Image generation (cs.CV), not language modelling, with one teacher (SD3-medium). The headline metric is a normalised average of four automatic preference/alignment scores; single-loop quality is clearly below the teacher. The paper says code will come with the formal version. Only the abstract and introduction were read.",
+      "authors": [
+        "Chenru Wang",
+        "Shengwei An"
+      ],
+      "arxiv_id": "2611.31977"
+    },
+    {
+      "id": "vqacc-ultra-low-bit-accelerator",
+      "kind": "paper",
+      "title": "Exploring the Potential of Ultra-Low-Bit Inference on LLM Accelerators",
+      "url": "https://arxiv.org/abs/2611.27561",
+      "source": "arXiv",
+      "category": "efficiency",
+      "on_focus": true,
+      "headline": "VQACC folds vector-quantization codebook lookups into a systolic-array accelerator's operand buffer; 2.63x speedup for 0.17% extra area",
+      "summary": "Vector-quantized ultra-low-bit LLM weights need codebook lookups that systolic-array accelerators do not support natively. VQACC reuses the operand buffer's access logic and data mapping for the lookups, so dequantization runs inside the normal operand-addressing dataflow rather than in a separate unit.",
+      "result": "2.63x speedup over an EVA baseline, with the added hardware occupying 0.17% of the compute array's area, per the abstract.",
+      "critique": "A hardware-architecture paper (cs.AR) whose results are presumably from simulation; the abstract does not say which models, bit widths or accuracy were evaluated. The comparison is against a single prior accelerator (EVA). Submitted 20 Nov, older than the usual window.",
+      "authors": [
+        "Hao Wang",
+        "Yang Shi",
+        "Jiageng Shi",
+        "Qiuran Li",
+        "Yaohua Wang"
+      ],
+      "arxiv_id": "2611.27561"
+    },
+    {
+      "id": "sber-gigachat-4",
+      "kind": "release",
+      "title": "Sber GigaChat 4 (GigaChat4-708B-A41B and GigaChat4-37B-A4B)",
+      "url": "https://emergent.sh/news/sber-releases-gigachat-4-708b-open-weights",
+      "source": "emergent.sh",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "Sber releases GigaChat 4: 708B-total/41B-active open-weight MoE under MIT, hybrid Gated DeltaNet + DeepSeek Sparse Attention, 1M context",
+      "summary": "Announced 26 Nov 2026 at AI Journey. The flagship GigaChat4-708B-A41B is MIT licensed; a 37B-A4B variant has a noncommercial individual license. Per the article, the architecture interleaves 48 Gated DeltaNet linear-attention layers with 16 DeepSeek Sparse Attention layers (3:1) built on multi-head latent attention, with a 1,048,576-token context. One checkpoint serves instant and reasoning modes. Weights are offered in FP8, BF16 and GGUF, with day-zero SGLang and vLLM support. Sber's stated serving needs: two 8xH100 nodes (180 tok/s instant, 50 tok/s reasoning); full 1M context needs 16 H100s.",
+      "result": "Self-reported, per the article: SWE-bench Verified 80.89 (predecessor 48.74); DeepSWE 35.4% vs DeepSeek V4.1 Flash 74.34%.",
+      "critique": "This item rests on secondary coverage: no Hugging Face card or official Sber post was found in search, so layer counts, licence terms and benchmarks are unverified against a primary source. Training-token count is not given. All benchmarks are self-reported. The 80.89 SWE-bench Verified score sits oddly beside a DeepSWE score far below DeepSeek V4.1 Flash, which suggests the SWE-bench figure needs independent checking. The article also says US users must check sanctions compliance before downloading."
     }
   ]
 }
