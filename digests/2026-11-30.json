@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-30",
+  "generated_at": "2026-11-30T09:37:10+08:00",
+  "notes": "Monday in Taipei. When this run read them (about 09:25 Taipei), the arXiv cs.CL /new listing and the cs.LG and cs.CL /recent listings still showed Thursday 26 Nov 2026 as the newest day. The Sunday-evening (US Eastern) batch had not appeared yet, and no Friday batch appeared after US Thanksgiving. Today therefore leans on 5-26 Nov papers that earlier digests did not cover, found through web search. Except Floodgates, paper details rest on arXiv abstract pages; Floodgates rests on its code repository README because the PDF fetch was rate-limited. Skipped: arxiv.org/list/cs.LG/new (fetch denied); arXiv abstract pages for 2611.34397, 2611.34816 and 2611.31990 (fetch approval not answered); arxiv.org/pdf/2611.33896 and arxiv.org/abs/2611.34092v1 (rate-limited); research.google.blog post on DeepCrossAttention (HN front page, robots.txt unreachable); tesseracted.com 52 KB WebAssembly engine running Qwen3.5-2B, malspark.com report on malicious GGUF models on Hugging Face, and Foxconn's FoxBrain v2.1 press release (fetch approval not answered). The cs.LG /recent listing served only the first 50 of 271 entries for 26 Nov. Hugging Face Daily Papers was covered only through the trending page and a trendoday.com mirror for 27 Nov; neither had anything on-focus that earlier digests had not covered. Release trackers (nocode.mba, benchlm.ai) list only FoxBrain v2.1, Tencent Hy3D 3.6 and Liquid AI d1.3-ultra for 26-30 Nov. None is on focus, and none was verified from a primary page. NVIDIA's MLPerf Endpoints post is from 16 Nov; it is included because no earlier digest covered it.",
+  "items": [
+    {
+      "id": "floodgates-looped-multi-token-predictors",
+      "kind": "paper",
+      "title": "Looped Models are Fast Multi-Token Predictors",
+      "url": "https://github.com/MisakiTaro0414/floodgates",
+      "source": "GitHub (paper code repository)",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "Floodgates: looped LMs draft many tokens per loop; README reports 3.70-6.73x decoding speedup on GSM8K across 7 looped models",
+      "summary": "Looped (recurrent-depth) language models run the same block several times per token, which makes decoding slow. Floodgates turns the looped model into its own parallel multi-token drafter. A low-rank adapter (rank 64 by default) plus K mask tokens (12 by default) lets one loop pass propose several future tokens. The base model then verifies them, so output is meant to be lossless. Elastic drafting passes control how much compute goes into drafting. The repo releases training and benchmark code (Apache-2.0), with adapter weights linked on Hugging Face. The README says prompts and scoring follow LoopSpec. The method description here comes from the README; the paper PDF could not be read in this run.",
+      "result": "Speedup over plain decoding on GSM8K, batch size 1, greedy, single A100-80GB (README table): Ouro-1.4B 5.04x, Ouro-2.6B 5.56x, Ouro-1.4B-Thinking 3.70x, Ouro-2.6B-Thinking 3.90x, Recurrent-Llama-3.2 5.04x, Recurrent-TinyLlama 6.73x, Huginn-3.5B 4.48x. Baselines named in the repo are DFlash, WaveFront and a 'das' speculative setup, plus dense-model controls.",
+      "critique": "Every number here comes from the authors' README, not from the paper or an independent run. The headline table is GSM8K only, at batch size 1 with greedy decoding. That is the most favourable regime for speculative methods. Gains at serving batch sizes or with sampling are not shown in the README. The looped models tested are all at most 3.5B parameters. The README gives no acceptance-length, ablation or baseline-comparison numbers. The repo is new (2 commits, 10 stars).",
+      "authors": [
+        "Ayhan Suleymanzade",
+        "Sean McLeish",
+        "Sehoon Kim",
+        "Jinwoo Kim",
+        "Antoine Bosselut"
+      ],
+      "arxiv_id": "2611.33896"
+    },
+    {
+      "id": "feedback-shortcut-latent-feedback-spec-decoding",
+      "kind": "paper",
+      "title": "Feedback Shortcut: Speculative Decoding for Latent Feedback Transformers",
+      "url": "https://arxiv.org/abs/2611.28227",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "Feedback Shortcut makes latent-feedback Transformers speculatively decodable: 2.4-2.8x faster decoding within 1e-4 bits/byte of exact",
+      "summary": "A latent feedback Transformer feeds each position's top-layer hidden state into the next position's input. This improves quality but breaks speculative decoding, because verifying a drafted token needs the true top-layer state of the previous position. The paper makes two changes. First, a lightweight projection maps multi-token-prediction head states to stand-ins for that feedback; the base model's training is left untouched. Second, pipelined correction re-evaluates each draft with its predecessor's newly computed state, inside the verification pass of later drafts, so it adds no extra model calls. Code: github.com/ifm-ai/LoRM.",
+      "result": "At 135M and 780M parameters, quality stays within 1e-4 bits per byte of the exact-decoding ceiling on Paloma. Decoding is 2.4-2.8x faster, at about 2% more training compute than the plain latent feedback Transformer. At large batch sizes, skipping the correction keeps Transformer speed and over 80% of the latent-feedback gains.",
+      "critique": "Models are tiny: 780M parameters at most. The abstract does not say what the 2.4-2.8x is measured against. The comparison point could be exact latent-feedback decoding or a standard Transformer. Only Paloma bits-per-byte is reported, with no downstream tasks. Hardware and batch sizes are not stated in the abstract. Latent feedback Transformers are themselves a niche architecture, so the practical impact depends on whether they get adopted.",
+      "authors": [
+        "Benhao Huang",
+        "Xuezhe Ma",
+        "Hector Liu"
+      ],
+      "arxiv_id": "2611.28227"
+    },
+    {
+      "id": "adaoffload-multi-gpu-moe-expert-offloading",
+      "kind": "paper",
+      "title": "Multi-GPU MoE Inference with Adaptive Expert Offloading",
+      "url": "https://arxiv.org/abs/2611.10219",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "AdaOffload scales MoE expert offloading across GPUs: 1.9-15.5x throughput over prior systems on 284B-753B open-weight MoEs",
+      "summary": "Expert offloading keeps part of an MoE model's weights in host memory and runs experts on demand. The authors argue that existing offloading systems do not get faster as GPUs are added, even though frontier MoEs need multiple GPUs. AdaOffload is a multi-GPU hybrid expert-execution framework. It co-designs GPU-CPU parallelism and GPU-CPU co-execution for both prefill and decode. It observes the workload online and adapts to the hardware, the workload and the batch size.",
+      "result": "Evaluated on five platforms that differ in GPU type (L4, Pro6000, B200 named), GPU count, CPU and NUMA topology, with three open-weight models of 284B-753B parameters. Throughput is 1.9x-15.5x higher than state-of-the-art systems.",
+      "critique": "The abstract names neither the baseline systems nor the three models, and it gives no per-platform breakdown. The wide 1.9-15.5x range probably mixes favourable low-memory platforms with others. Latency is not reported, and neither is whether CPU co-execution hurts time-to-first-token. Throughput claims are relative only. It was submitted 10 Nov and is included today only because earlier digests missed it.",
+      "authors": [
+        "William X. Zheng",
+        "Zhongjie Chen",
+        "Shuo Yang",
+        "Ziming Mao",
+        "Xiaoze Fan",
+        "Yi Pan",
+        "Kunjun Li",
+        "Hanfei Yu",
+        "Chenfeng Xu",
+        "Yang Zhou",
+        "Rishabh Iyer",
+        "Ion Stoica"
+      ],
+      "arxiv_id": "2611.10219"
+    },
+    {
+      "id": "dice-draw-informed-speculative-decoding",
+      "kind": "paper",
+      "title": "Speculative Decoding Is Less Speculative Than You Think",
+      "url": "https://arxiv.org/abs/2611.27891",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "DICE pre-samples verification randomness to steer draft-tree construction; abstract claims up to 24.6pp over strong speculative baselines",
+      "summary": "Which drafted continuation the target model accepts depends on two things: the target's own predictions, and the sampling randomness used during verification. The second can be fixed before drafting starts. DICE (Draw-Informed Candidate Selection) pre-samples the verification random draws and shares them between drafting and verification. It combines those known draws with an existing drafter's predictions to choose which nodes to expand in the draft tree. It also extends to asynchronous prefetching, predicting which next-round drafts to prepare. No drafter retraining is needed, and the target's sampling distribution is unchanged.",
+      "result": "The abstract claims state-of-the-art decoding throughput across diverse settings, with speedups of up to 24.6pp over strong baselines. The abstract does not name the models, benchmarks or baselines.",
+      "critique": "The only number is 'up to 24.6pp'. Its unit is ambiguous: percentage points of what? The abstract names no models, drafters, benchmarks or hardware. The idea only matters for sampled decoding, since greedy decoding has no randomness to pre-sample, and the abstract does not separate the two. The full paper was not read in this run.",
+      "authors": [
+        "Guanning Zeng",
+        "Andrea Zanette"
+      ],
+      "arxiv_id": "2611.27891"
+    },
+    {
+      "id": "fp4quant-tp-allreduce-compression",
+      "kind": "paper",
+      "title": "FP4Quant: Efficient 4-Bit Communication Compression for Model-Parallel LLM Training",
+      "url": "https://arxiv.org/pdf/2611.04323",
+      "source": "arXiv",
+      "category": "training",
+      "on_focus": true,
+      "headline": "FP4Quant compresses tensor-parallel AllReduce to FP4 in an NCCL plugin: up to 1.56x training throughput over BF16 on 8xH100, Qwen-7B",
+      "summary": "In model-parallel training, tensor-parallel AllReduce is a major communication bottleneck. FP4 would compress more than FP8, but its narrow range causes overflow and underflow, sub-byte packing costs time, and fine-grained scaling adds compute. FP4Quant splits each communication tensor into groups of G elements and normalizes each group before giving it a max-abs scale ('dual-scale' quantization). A two-level fast Walsh-Hadamard transform, using register shuffles within a warp and shared memory across warps, spreads out outliers. Warp-cooperative packing puts two 4-bit codes into one byte in registers. It ships as an NCCL compressor plugin for TP and PP training.",
+      "result": "Qwen-7B on OpenWebMath, 10,000 iterations, one 8xH100 node. TP: BF16 ring gets 111.0 TFLOP/s/GPU at loss 2.1505. FP4Quant G=64 gets 155.3 (1.40x) at loss 2.2306; G=128 gets 171.2 (1.54x) at loss 2.4223; G=256 gets 1.56x at loss 3.0616. The Tahquant baseline gets 1.78x but loss 3.4848. PP shows about 1.01x for all methods. Downstream, TP FP4Quant (G=64) scores CMMLU 0.5287 vs 0.5365 for BF16, and C-Eval 0.4829 vs 0.5215.",
+      "critique": "The 1.56x headline (G=256) comes with loss rising from 2.15 to 3.06 and perplexity from 8.6 to 21.4. Only G=64 keeps loss close to BF16, and that setting gives 1.40x. Even at G=64, C-Eval drops about 3.9 points under TP. The setup is one model and one 8-GPU NVLink node, where AllReduce is relatively cheap. There are no multi-node results; the authors list them as future work. Tahquant is the only compression baseline. No code link is given. The submission date and author list could not be read cleanly from the PDF, so authors are omitted."
+    },
+    {
+      "id": "l2c2-chiplet-sparse-distributed-attention",
+      "kind": "paper",
+      "title": "L2C2: Enhancing Large-scale Chiplets for Agent Long-Context LLM Inference with Sparse and Distributed Attention",
+      "url": "https://arxiv.org/abs/2611.33691",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "L2C2 (ICCAD'26) maps sparse attention onto chiplets: 1.45x partial-prefill and 1.53x decoding speedup for long-context agent inference",
+      "summary": "Sparse attention combined with chiplet hardware can cut computation for long-context agent workloads. But spreading sparse attention across chiplets needs context parallelism, which makes distributed attention messy. For partial prefill, Split-Comm Attention uses the chiplets' high-bandwidth interconnect to trade extra communication for less memory access. It is combined with Ring Attention into a 'Bi-Mode' scheme that switches by sequence length. For decoding, static interleaved token assignment fixes memory-access imbalance, and dynamic cache balancing handles skew in which tokens sparse attention selects.",
+      "result": "1.45x speedup in partial prefill and 1.53x in decoding, with sparse attention on large-scale chiplets. The abstract does not name the baseline.",
+      "critique": "This is a hardware-architecture paper, presumably evaluated in simulation. The abstract names no simulator, LLM, sequence lengths, chiplet count or baseline for the 1.45x and 1.53x figures, and it reports no absolute latency or throughput. The results depend on a chiplet interconnect design that does not exist as a commodity product, so the findings may not transfer to GPU clusters.",
+      "authors": [
+        "Kangbo Bai",
+        "Zhonghua Mu",
+        "Hongze Zhou",
+        "Tianyu Jia"
+      ],
+      "arxiv_id": "2611.33691"
+    },
+    {
+      "id": "nvidia-vera-rubin-mlperf-endpoints-v1",
+      "kind": "news",
+      "title": "NVIDIA Vera Rubin NVL72 Leads Agentic Inference Performance on MLPerf Endpoints v1.0",
+      "url": "https://developer.nvidia.com/blog/nvidia-vera-rubin-nvl72-leads-agentic-inference-performance-on-mlperf-endpoints-v1-0/",
+      "source": "NVIDIA Technical Blog",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "NVIDIA: Vera Rubin NVL72 gets over 10x GB300 NVL72's throughput per kW on MLPerf Endpoints Kimi K3 agentic traces at 50 tok/s/user",
+      "summary": "NVIDIA reports provisional MLPerf Endpoints v1.0 results (Standardized division, Available category) for Kimi K3, DeepSeek-V4.1-Flash and Qwen3.6-35B-A3B. The workloads are agentic coding and enterprise traces whose multi-turn context grows toward about 200K tokens, with tool calls checked against references. The headline metric is throughput per kW at a minimum interactivity per user. The stack includes Dynamo routing and prefix caching, disaggregated prefill/decode for Kimi K3, a 'MegaMoE' kernel for DeepSeek, and multi-token prediction for Qwen. Published 16 Nov 2026.",
+      "result": "Throughput-per-kW ratios vs GB300 NVL72: 10x for Kimi K3, 9x for DeepSeek-V4.1-Flash, 5x for Qwen3.6-35B-A3B. Kimi K3 footnote: Vera Rubin (32 accelerators) reaches 41,414.2 tok/s at 50.4 tok/s/user and 100.89 kW. GB300 (48 accelerators) reaches 2,210.4 tok/s at 56.2 tok/s/user and 60 kW.",
+      "critique": "The Vera Rubin results are provisional and pending MLCommons verification; the GB300 results are verified. The post mentions no competitor submissions. The Kimi K3 comparison uses a GB300 run at concurrency 48, while a matched-concurrency GB300 run (1,024 queries, 13,905.8 tok/s) also appears in the footnotes, so the 10x depends on which run is chosen. The text says 'provisioned' power in one place and 'operating' power in another. SWE-bench Verified quality checks are mentioned but not reported. This is vendor marketing for hardware that is not broadly available."
+    },
+    {
+      "id": "alternet-adaptive-depth-moe-halting",
+      "kind": "paper",
+      "title": "AlterNet: Adaptive-Depth Mixture-of-Experts with Learned Halting for Elastic Inference",
+      "url": "https://arxiv.org/abs/2611.08741",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "AlterNet combines shallow MoE experts with learned halting so forward-pass depth adapts per sequence and can be cut after training",
+      "summary": "Most LLMs have a compute cost per token that is fixed when they are trained. AlterNet combines Mixture-of-Experts with 'shallow experts' and dynamic depth. Computation is iterative. Routing by depth happens at the sequence level, steered by a halting mechanism inside the experts. A depth encoding tells the model where it is in the chain, and a regularizer encourages efficient use of the allocated compute. A post-training step can scale the model down for cheaper inference without retraining.",
+      "result": "The abstract reports no numbers. It says the paper presents initial benchmarks and future directions.",
+      "critique": "This is a single-author, early-stage paper. The abstract gives no model scale, training compute, benchmarks or baselines, so its efficiency or quality claims cannot be judged from what was read. Sequence-level halting is also coarse compared with per-token adaptive computation, which the abstract does not compare against. It was submitted 5 Nov and is included as an architecture idea, not as a validated result.",
+      "authors": [
+        "Alexander Kastius"
+      ],
+      "arxiv_id": "2611.08741"
+    }
+  ]
+}
