@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-30T09:37:10+08:00",
+  "updated_at": "2026-12-01T09:35:21+08:00",
   "digests": [
+    {
+      "date": "2026-12-01",
+      "item_count": 11,
+      "on_focus_count": 11,
+      "top_headline": "Grouped MoE splits the hidden state into low-dim groups, each with its own router and experts; fine-grained MoE needs ~1.79x its sparsity",
+      "json": "digests/2026-12-01.json",
+      "md": "digests/2026-12-01.md"
+    },
     {
       "date": "2026-11-30",
       "item_count": 8,
