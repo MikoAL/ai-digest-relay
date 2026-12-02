@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-01T09:35:21+08:00",
+  "updated_at": "2026-12-02T09:34:53+08:00",
   "digests": [
+    {
+      "date": "2026-12-02",
+      "item_count": 12,
+      "on_focus_count": 12,
+      "top_headline": "Amazon releases Ergo: open-weight 1.1T-param MoE, 55B active, 256 routed experts + 1 shared, 1M context, MXFP4/MXFP8/BF16 weights",
+      "json": "digests/2026-12-02.json",
+      "md": "digests/2026-12-02.md"
+    },
     {
       "date": "2026-12-01",
       "item_count": 11,
