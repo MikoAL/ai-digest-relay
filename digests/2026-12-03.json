@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-03",
+  "generated_at": "2026-12-03T09:29:31+08:00",
+  "notes": "Thursday in Taipei. Papers come from the arXiv cs.LG and cs.CL /new listings announced Wednesday 2 December 2026 (IDs 2612.xxxxx). arXiv abstract pages (arxiv.org/abs/2612.00514 and 2612.02036) were requested but the fetch approval was not answered, so no abs pages or PDFs were fetched; every paper summary rests on the abstract as shown in the listings. Only about the first 500K characters of the 1.19M-character cs.LG listing and the first 200K of the 550K-character cs.CL listing were read, so later entries (mostly cross-lists) may be missed. Hugging Face Daily Papers was not covered: search returned only old newsletter archives and mirrors. No usable Hacker News front-page result turned up. NVIDIA Nemotron 4 rests on Techstrong.ai coverage; the CNBC article failed to load and no NVIDIA primary page was found. Release trackers (digestai.news, benchlm.ai) listed nothing else on focus for 1-3 Dec; Amazon Ergo was covered yesterday. Also seen but not included: HybridGDN-FLA recurrent-state compression (2612.01267), Greedy Hadamard Alignment for quantization (2612.01389, no numbers in abstract), Rotated Fourier Surrogate QAT estimator (2612.00568), BitState 1-bit LM (2612.01664), AlignKV (2612.01782).",
+  "items": [
+    {
+      "id": "lfm3-technical-report",
+      "kind": "paper",
+      "title": "LFM3 Technical Report",
+      "url": "https://arxiv.org/abs/2612.00514",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "LFM3 report: 2B-class hybrid of gated short convs plus sliding-window and global attention, 22T tokens, 256K context",
+      "summary": "Liquid AI's report on its third-generation Liquid Foundation Models: six natively multimodal 2B-class models (local agents, vision, speech, audio-visual, fast pipeline decisions) built on one pretrained backbone. The backbone mixes gated short convolutions with sliding-window and global attention, so only about a quarter of layers keep a cache that grows with context. Pretrained on 22T tokens with a 256K context window; weights are open. The models were released in October; the report itself is new on arXiv.",
+      "result": "Text model averages 49.4 over 29 benchmarks versus 47.2 for Qwen3.5-9B (per the listing abstract); vision results are compared against Gemini and GPT models.",
+      "critique": "A 29-benchmark average against a single larger open baseline says little about which architectural choice drives the result; there is no ablation of the conv/attention ratio visible in the abstract. Benchmarks and comparison settings are chosen by the vendor and not independently reproduced. Training compute is not stated in the abstract. Summary rests on the abstract as shown in the arXiv /new listing; the abstract page and PDF were not fetched.",
+      "arxiv_id": "2612.00514"
+    },
+    {
+      "id": "sealkv-low-bit-kv",
+      "kind": "paper",
+      "title": "SealKV: Accurate Low-Bit KV Compression for Faster LLM Inference",
+      "url": "https://arxiv.org/abs/2612.02036",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "SealKV: calibration-free trellis-coded KV quantization; 6.6x less KV memory at 2 bits, 3.44x decode throughput vs BF16 in vLLM",
+      "summary": "KV-cache quantization at 2-3 bits usually needs calibration or loses accuracy. SealKV applies trellis-coded quantization (the vector-quantization family used in QTIP-style weight quantization) to 'sealed', i.e. completed, KV blocks, with no calibration data, and integrates it into vLLM.",
+      "result": "6.6x KV memory reduction at 2 bits with a 0.37-point accuracy loss on Qwen3-14B; near-lossless at 3 bits and above; peak decode throughput 2.81x (4-bit) and 3.44x (2-bit) over BF16 at 64K context in vLLM.",
+      "critique": "The abstract as read does not name the KV-quantization baselines (e.g. KIVI, KVQuant, QServe) it is compared against, so the relative gain is unclear. Throughput figures are 'peak' at 64K context, which favours KV-bound settings; short-context and prefill cost of the trellis decode are not described. Model coverage beyond Qwen3-14B is not visible in the abstract. Summary rests on the abstract as shown in the arXiv /new listing; the abstract page and PDF were not fetched.",
+      "authors": [
+        "Lijie Yang",
+        "Tri Dao",
+        "Ravi Netravali",
+        "Rajarshi Saha",
+        "Muhammed Fatih Balın"
+      ],
+      "arxiv_id": "2612.02036"
+    },
+    {
+      "id": "native-compressed-attention",
+      "kind": "paper",
+      "title": "Native Compressed Attention: Trainable Attention with Non-Uniform KV Compression",
+      "url": "https://arxiv.org/abs/2612.00550",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "Native Compressed Attention: 2,000-step fine-tune lets 4B models attend over a 4-8x compressed KV cache at near-full scores",
+      "summary": "Retrofits existing models to attend over a chunk-wise compressed KV cache. In each chunk a learned set of anchor tokens is kept exactly and the remaining tokens are merged into block summaries; each attention head gets its own anchor budget. Applied with short fine-tuning (2,000 steps, 0.2-1.4% extra parameters) to Qwen3-4B-Instruct-2507, Qwen3.5-4B and Nemotron-3-Nano-4B.",
+      "result": "Near-uncompressed scores on long-context and long-reasoning benchmarks at 4-8x KV compression; estimated up to 3.5x throughput at 4x compression on Qwen3.5-4B under static batching.",
+      "critique": "The throughput number is an estimate under static batching, not a measured serving result with continuous batching. The KV-compression baselines are not named in the abstract as read. Only 4B models are tested, and single-author work; whether the per-head budgets transfer to larger models or to MoE is untested. Summary rests on the abstract as shown in the arXiv /new listing; the abstract page and PDF were not fetched.",
+      "authors": [
+        "Yaosheng Fu"
+      ],
+      "arxiv_id": "2612.00550"
+    },
+    {
+      "id": "shorter-sequences-faster-models",
+      "kind": "paper",
+      "title": "Shorter Sequences, Faster Models: Sequence Length Compression as a Stackable Primitive for LLM Training and Inference",
+      "url": "https://arxiv.org/abs/2612.02368",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "Sequence-length compression module lets a decoder LLM run natively on a shorter sequence; near parity at 2x and 537M params",
+      "summary": "Most efficiency methods make attention cheaper per token but leave the token count, and hence FFN and projection cost, unchanged. This paper inserts a single normalization-projection module between the embedding layer and an otherwise unchanged transformer trunk, so a decoder-only LM is pretrained to operate on a compressed sequence, including the tokens it generates. Compression applies to training, prefill and decode and stacks with GQA.",
+      "result": "At 79M-537M parameters, quality approaches the uncompressed baseline as models grow, reaching near parity at 2x compression and 537M parameters; prefill speedups approach X^2 (for compression factor X) at 1M context.",
+      "critique": "Largest model is 537M parameters, so the trend 'parity improves with scale' rests on a narrow range. The X^2 prefill speedup at 1M context is the attention-bound limit, not an end-to-end measurement on a production model. Comparisons with other sequence-shortening approaches (e.g. hourglass or byte/patch-level models) are not quantified in the abstract. Single-author work. Summary rests on the abstract as shown in the arXiv /new listing; the abstract page and PDF were not fetched.",
+      "authors": [
+        "Marc Neumann"
+      ],
+      "arxiv_id": "2612.02368"
+    },
+    {
+      "id": "dual-band-attention",
+      "kind": "paper",
+      "title": "Dual-Band Attention: Efficient LLM Inference With Lightweight Block Sparsity Estimation",
+      "url": "https://arxiv.org/abs/2612.01823",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "Dual-Band Attention: training-free block-sparse prefill, 2.07x over FlashAttention 2 on A100 and 1.82x over FA3 on H20 at 128K",
+      "summary": "Dynamic block-sparse attention for long-context prefill needs a cheap way to find the important blocks. Dual-Band Attention uses a lightweight estimator with dual-band sampling to score attention blocks and computes only the high-importance ones. No training is required.",
+      "result": "Prefill speedup of 2.07x over FlashAttention 2 on A100 and 1.82x over FlashAttention 3 on H20 at 128K context; 0.5 points below dense attention on RULER and 0.23 points above on LongBench.",
+      "critique": "Baselines are dense FlashAttention kernels; head-to-head numbers against other dynamic sparse-prefill methods (e.g. MInference, FlexPrefill, XAttention) are not visible in the abstract. Results are reported at 128K only in the abstract; behaviour at shorter contexts, where estimator overhead matters more, is not stated. Summary rests on the abstract as shown in the arXiv /new listing; the abstract page and PDF were not fetched.",
+      "authors": [
+        "Zheng Liu",
+        "Kaixin Huang",
+        "Jiaxi Li",
+        "Meng Hao",
+        "Weizhe Zhang",
+        "Hui He"
+      ],
+      "arxiv_id": "2612.01823"
+    },
+    {
+      "id": "speculative-loop-draft-depth",
+      "kind": "paper",
+      "title": "Speculative Loop: An Empirical Analysis of Draft Depth for Loop Transformers",
+      "url": "https://arxiv.org/abs/2612.00989",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "Speculative Loop: looped transformers draft with fewer loop iterations and verify at full depth; 1.83-1.93x mean vLLM speedup",
+      "summary": "Looped transformers reuse a shared block to add compute per token, so each iteration adds decode latency. The paper studies native self-speculation: draft tokens with fewer loop iterations and verify at full depth, which keeps the output distribution unchanged. It sweeps draft depth on three released checkpoints (Huginn, Parcae, Ouro) and four public benchmarks, with target depths from 4 to 32.",
+      "result": "Mean vLLM speedups of 1.85x on Huginn, 1.93x on Parcae and 1.83x on Ouro. On Huginn HumanEval and MT-Bench, a trained EAGLE-1 drafter beats native drafting at depth 8.",
+      "critique": "An empirical analysis rather than a new method; the finding that a trained EAGLE-1 drafter can win at depth 8 limits the case for native drafting. Only three small released looped checkpoints exist to test, so generality is unclear. Related looped-model speculative work covered in recent digests (e.g. Floodgates) is not compared in the abstract. Summary rests on the abstract as shown in the arXiv /new listing; the abstract page and PDF were not fetched.",
+      "authors": [
+        "Peihao Yang",
+        "Bo Gao",
+        "Teng Ma",
+        "Tinghe Zhu",
+        "Zheng Liu",
+        "Tao Ma"
+      ],
+      "arxiv_id": "2612.00989"
+    },
+    {
+      "id": "gated-deltanet-state-compression",
+      "kind": "paper",
+      "title": "Compressing Gated DeltaNet States with a Shared Value Basis and an Adaptive Residual",
+      "url": "https://arxiv.org/abs/2612.02307",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "Gated DeltaNet state compression: shared value basis plus low-rank residual reaches 9.17x vs dense FP32 states on Qwen3.5-2B",
+      "summary": "Hybrid linear-attention models keep a recurrent state matrix per layer per active request, which dominates memory at high batch. The method calibrates a value basis shared across layers and requests and adds a low-rank residual that adapts during generation (each delta-rule write adds at most one new direction); the residual is reduced by spectral truncation or a single plane rotation, then packed to INT8.",
+      "result": "On Qwen3.5-2B, sharing cuts persistent recurrent storage by 11.4% at batch 8 versus a fully adaptive factorization; INT8 packing reaches 9.17x compression versus dense FP32 states, with RULER and LongBench close to dense baselines (the FP32-matched adaptive control scores slightly higher on RULER).",
+      "critique": "The 9.17x figure is against FP32 states; most deployments store states in BF16, which halves the real gain. Only Qwen3.5-2B is evaluated in the abstract, and decode latency overhead of the basis projection is not given. A same-day paper (HybridGDN-FLA, arXiv 2612.01267) targets the same problem and is not compared. Summary rests on the abstract as shown in the arXiv /new listing; the abstract page and PDF were not fetched.",
+      "authors": [
+        "Ivan Krivorotov",
+        "Egor Maximov",
+        "Aleksei Merkelov",
+        "Vasiliy Alekseev",
+        "Valentin Beliaev",
+        "Nikita Arsenin",
+        "Dmitry Bocharov",
+        "Aleksei Goncharov"
+      ],
+      "arxiv_id": "2612.02307"
+    },
+    {
+      "id": "pickpack-million-token-context",
+      "kind": "paper",
+      "title": "PickPack: Scaling Context Extension To Millions Of Tokens With Sparse Attention",
+      "url": "https://arxiv.org/abs/2612.01902",
+      "source": "arXiv",
+      "category": "scaling",
+      "on_focus": true,
+      "headline": "PickPack: training-free context extension fusing relative-position packing with logit-based key-block skipping in one FlashAttention pass",
+      "summary": "Training-free context extension with two operators fused into one FlashAttention pass: 'Pack' maps query-key pairs to relative positions inside the trained window, and 'Pick' skips key blocks based on pre-softmax logits. Evaluated on Qwen3 models up to four million tokens.",
+      "result": "At 50% sparsity it beats Pack alone on 7 of 8 Qwen3 configurations and runs up to 1.2x faster; 11.6 points more accurate than released context-extension recipes at four million tokens.",
+      "critique": "The 1.2x speedup is modest for 50% sparsity, suggesting overhead in the logit-based skipping. 'Released recipes' are not named in the abstract as read, and the benchmarks used at 4M tokens are not specified, so the 11.6-point gain is hard to interpret. Only Qwen3 models are tested. Summary rests on the abstract as shown in the arXiv /new listing; the abstract page and PDF were not fetched.",
+      "authors": [
+        "Kumar Krishna Agrawal",
+        "Vihaan Thaker",
+        "Keshaw Ranjan",
+        "Prithvi Dixit",
+        "Aditya Desai"
+      ],
+      "arxiv_id": "2612.01902"
+    },
+    {
+      "id": "rivet-moe-self-speculative",
+      "kind": "paper",
+      "title": "RIVET: Router-Informed, Verifier-Guided Expert Tailoring for MoE Self-Speculative Decoding",
+      "url": "https://arxiv.org/abs/2612.01990",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "RIVET: training-free lossless self-speculative decoding for MoE, drafting via skipped layers and router-set expert budgets; up to 1.55x",
+      "summary": "Self-speculative decoding for MoE models without a separate drafter. RIVET builds a sparse draft path from the target model itself: verifier feedback picks low-impact FFN layers to skip, router statistics set per-layer expert budgets, and router scores choose the active experts. Verification by the full model keeps decoding lossless.",
+      "result": "Up to 1.55x speedup over vanilla autoregressive MoE decoding.",
+      "critique": "Only an 'up to' speedup is given; mean speedup, models, batch sizes and hardware are not in the abstract as read. No comparison with trained drafters (EAGLE-style or MTP heads that many MoE models now ship with) is visible. At larger batch sizes MoE decode becomes less memory-bound, which typically erodes self-speculation gains. Summary rests on the abstract as shown in the arXiv /new listing; the abstract page and PDF were not fetched.",
+      "authors": [
+        "Yunhao Wang",
+        "Hongyu Zhao",
+        "Zhenjia Mo",
+        "Zihao Qiu",
+        "Yong Zhao"
+      ],
+      "arxiv_id": "2612.01990"
+    },
+    {
+      "id": "spectral-control-latentmoe",
+      "kind": "paper",
+      "title": "Spectral Control for LatentMoE",
+      "url": "https://arxiv.org/abs/2612.01316",
+      "source": "arXiv",
+      "category": "training",
+      "on_focus": true,
+      "headline": "Spectral Control for LatentMoE: Spectron extended to shared low-rank expert factors gives 1.3-1.5% lower perplexity than Muon",
+      "summary": "In LatentMoE, effective expert weights are low-rank products whose factors are shared across experts. The authors extend Spectron, a spectral-norm control method for low-rank pretraining, to account for that sharing, without changing the forward computation.",
+      "result": "Held-out validation perplexity 1.4%, 1.5% and 1.3% lower than Muon at three model scales; fewer loss spikes under elevated learning rates; matches Muon combined with Kimi K3's architectural stabilizers.",
+      "critique": "Gains of about 1.5% perplexity are small, and the model scales are not stated in the abstract as read, so it is unclear whether they hold at production size. No downstream task accuracy is reported in the abstract. Optimizer overhead (extra spectral-norm estimation cost) is not quantified. Summary rests on the abstract as shown in the arXiv /new listing; the abstract page and PDF were not fetched.",
+      "authors": [
+        "Danyal Ahmed",
+        "John Zarka",
+        "Paul Janson",
+        "Eugene Belilovsky",
+        "Edouard Oyallon"
+      ],
+      "arxiv_id": "2612.01316"
+    },
+    {
+      "id": "nvidia-nemotron-4-announced",
+      "kind": "news",
+      "title": "NVIDIA announces Nemotron 4 open-model family (Super, Lightning, Ultra)",
+      "url": "https://techstrong.ai/agentic-ai/nvidia-debuts-nemotron-4-open-models-to-advance-agentic-ai/",
+      "source": "Techstrong.ai",
+      "category": "other",
+      "on_focus": false,
+      "headline": "NVIDIA announces Nemotron 4 open models in Super, Lightning and Ultra tiers at GTC Washington; Super expected early 2027",
+      "summary": "At GTC in Washington, DC, NVIDIA announced Nemotron 4, a family of open-weight models for agentic work in three tiers: Super (software development and knowledge work), Lightning (lower-cost routine tasks) and Ultra (complex reasoning and planning). It also announced Nemotron 3.5 Decision, an 8B routing model due mid-December. Super is expected in early 2027; Lightning and Ultra have no dates.",
+      "critique": "Rests on secondary coverage: no NVIDIA press release, blog or model card for Nemotron 4 was found by search. No sizes, architecture or weights are available yet; NVIDIA's claim of 'up to 5x greater throughput' for Super names no baseline or benchmark. Nemotron 3 used a hybrid Mamba-Transformer MoE, but whether Nemotron 4 does is not stated in the coverage read."
+    }
+  ]
+}

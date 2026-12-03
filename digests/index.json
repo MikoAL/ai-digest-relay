@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-02T09:34:53+08:00",
+  "updated_at": "2026-12-03T09:29:31+08:00",
   "digests": [
+    {
+      "date": "2026-12-03",
+      "item_count": 11,
+      "on_focus_count": 10,
+      "top_headline": "LFM3 report: 2B-class hybrid of gated short convs plus sliding-window and global attention, 22T tokens, 256K context",
+      "json": "digests/2026-12-03.json",
+      "md": "digests/2026-12-03.md"
+    },
     {
       "date": "2026-12-02",
       "item_count": 12,
