@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-05",
+  "generated_at": "2026-12-05T09:35:00+08:00",
+  "notes": "Saturday in Taipei: arXiv makes no Friday-evening announcement, so there is no new batch beyond the listing dated Friday 4 December 2026 (announced Thursday 20:00 US Eastern), which had not been covered yet; papers come from that cs.LG and cs.CL /new listing. No arXiv abstract pages or PDFs were fetched; every paper summary rests on the abstract as shown in the listings, read through a summarizing fetch, so figures should be checked against the papers. About the first 300K characters of the 849K-character cs.LG listing and the first 100K of the 449K-character cs.CL listing were read, so later entries (mostly cross-lists and replacements) may be missed. Skipped because the fetch approval went unanswered: the Qwen4-35B-A3B Hugging Face model card (huggingface.co/Qwen/Qwen4-35B-A3B), the Hugging Face blog post 'Welcome Qwen 4' (huggingface.co/blog/qwen4) and The Decoder's Qwen4 article, so the Qwen4 item rests on secondary coverage. Hugging Face Daily Papers was not covered (search returned only guides and mirrors), and no usable Hacker News front-page result turned up. Also seen but not included: MiniMax M4 release (no primary page found; claims in coverage unverified), Multiverse Computing Ash compact robot models, MedGemma 2, Spancast draft architecture for code (2612.05048, no numbers in abstract), MORS loss-aware sparse factorization (2612.04379, no numbers in abstract), CurveK batched speculative draft-length selection (2612.05252, no numbers in abstract), LeVJEPA video scaling laws (2612.06223).",
+  "items": [
+    {
+      "id": "ark-attention-routing-kernels",
+      "kind": "paper",
+      "title": "Not Every Token Deserves Softmax",
+      "url": "https://arxiv.org/abs/2612.06276",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "Ark routes each token to either a softmax KV cache or a fixed-size recurrent state; ~90% less memory than Transformers at 400M-2B",
+      "summary": "Hybrid models usually fix which layers use softmax attention and which use linear attention. Attention Routing Kernels (Ark) instead pick the kernel per token and per layer: a learned router sends each token either into a KV cache (exponential/softmax kernel, exact retrieval) or into a fixed-size recurrent state (linear-attention kernel). Memory therefore scales with the number of tokens the router chooses to cache rather than with sequence length.",
+      "result": "Across 400M-2B parameters, Ark is reported as competitive in quality with Transformers and with hybrids that interleave softmax and linear attention layers, while storing about 90% less memory than Transformers and 25-53% less than those hybrids. At 64K context the 2B model decodes 1.8x faster than a GLA hybrid and 3.8x faster than FlashAttention-4.",
+      "critique": "Scale tops out at 2B parameters, so it is unclear whether routing stays stable or competitive at frontier sizes. The abstract says 'competitive' without numbers for quality, and does not say which benchmarks or whether long-context retrieval tasks (where dropping tokens from the cache hurts most) were tested. Speed comparisons depend on the authors' kernels; the router's overhead and its behavior under batching are not described in the abstract.",
+      "authors": [
+        "Aviv Bick",
+        "Arshia Afzal",
+        "Roger Waleffe",
+        "Aakash Lahoti",
+        "Mostofa Patwary",
+        "Mohammad Shoeybi",
+        "Bryan Catanzaro",
+        "Eric P. Xing",
+        "Albert Gu"
+      ],
+      "arxiv_id": "2612.06276"
+    },
+    {
+      "id": "hybrid-recast-qwen3-mamba2",
+      "kind": "paper",
+      "title": "Hybrid-Recast: Converting Qwen3 to a GQA-Mamba2 Hybrid",
+      "url": "https://arxiv.org/abs/2612.04818",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "Hybrid-Recast swaps GQA for Mamba2 in 17 of 36 Qwen3-8B layers with ~15B recovery tokens, keeping ~97.5% of GSM8K/MMLU-Redux",
+      "summary": "Converts a pretrained Transformer into a hybrid instead of training one from scratch: in Qwen3-8B, 17 of the 36 decoder layers have grouped-query attention replaced by Mamba2 blocks and 19 keep GQA. The converted model is recovered by distillation from the original on about 15B tokens (0.042% of Qwen3's reported 36T pretraining tokens). Distillation is made cheaper by transferring the teacher's hidden states instead of recomputing them.",
+      "result": "The hybrid scores 93.48 on GSM8K and 90.70 on MMLU-Redux, 97.5% and 97.7% of Qwen3-8B. Cache memory per request is 35.0% lower at 1,024 cached tokens and 45.7% lower at 8,192 (BF16). Distillation step time drops from 394.8 s to 9.3 s with hidden-state transfer.",
+      "critique": "Only two short-context benchmarks are reported in the abstract; long-context retrieval, where Mamba2 layers typically lose most, is not mentioned. The 2.5% gap is not compared against other conversion methods (e.g. prior Mamba-in-the-Llama-style distillation) or against a smaller dense model with the same memory. Decode throughput is not reported, only cache memory, and how the 17 layers were chosen is not explained in the abstract.",
+      "authors": [
+        "Chaoquan Lin",
+        "Peixiang Tan",
+        "Yihua Yu",
+        "Meiqing Zhang"
+      ],
+      "arxiv_id": "2612.04818"
+    },
+    {
+      "id": "dstreamer-diffusion-speculative",
+      "kind": "paper",
+      "title": "DStreamer: Acceptance-Aligned Diffusion Streaming for High-Throughput Serving and Online RLVR",
+      "url": "https://arxiv.org/abs/2612.04814",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "DStreamer: one-pass diffusion drafter reusing the target's KV cache, up to 3.8x AR throughput at 64-1024 concurrency vs DFlash, EAGLE-3",
+      "summary": "A lossless speculative decoding method whose drafter is a single-pass diffusion adapter that reads the target model's KV cache, so no separate draft-model cache is kept. The adapter is warm-started with consistency distillation and then refined with an RL objective that directly targets acceptance length. DStreamer++ applies it to rollout generation inside RL-with-verifiable-rewards training.",
+      "result": "On Qwen and GPT-OSS models it outperforms DFlash and EAGLE-3 across concurrency levels 64-1024, reaching up to 3.8x the aggregate throughput of autoregressive decoding at matched per-request rate. DStreamer++ gives 1.93-2.15x end-to-end RLVR speedup on Qwen3-4B, 8B and 14B under synchronous 8xH100 training with final policy quality preserved.",
+      "critique": "'Up to 3.8x' is a best case; the abstract does not give the spread across concurrency levels or tasks. In RLVR the policy changes during training, so how often the adapter must be retrained and what that costs is not stated. 'Policy quality preserved' is not quantified in the abstract, and the specific Qwen/GPT-OSS sizes used for serving are not named there.",
+      "authors": [
+        "Nikhil Bhendawade",
+        "Chris Bartels",
+        "Lokesh Boominathan",
+        "Seyed Mohsen Moosavi Dezfooli",
+        "Moin Nabi",
+        "Irina Belousova"
+      ],
+      "arxiv_id": "2612.04814"
+    },
+    {
+      "id": "final-loop-mixtures-looped-lm",
+      "kind": "paper",
+      "title": "Loop Deeper or Branch Wider? Final-Loop Mixtures for Looped Language Models",
+      "url": "https://arxiv.org/abs/2612.04683",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "Final-loop mixtures run a looped LM's last loop as two gated parallel branches; 14-29% faster per token than an extra loop",
+      "summary": "Adding loops to a looped (weight-shared, recurrent-depth) LM gives diminishing returns: 2 to 3 loops lowers perplexity 4.9% at 150M parameters but only 1.1% at 500M. Instead of looping deeper, the method runs the final loop twice in parallel and mixes the two predictions with a learned gate. Training cost per token matches a plain (L+1)-loop model, but the two branches run concurrently at inference.",
+      "result": "Trained on 10B FineWeb-Edu tokens at 150M-500M parameters, it beats the baseline in 5 of 6 in-distribution and all 6 out-of-distribution settings, and beats a plain (L+1)-loop model grown from the same checkpoint at 150M and 250M. It needs 14-29% less time per generated token at batch size 1 with the same KV cache. Gains concentrate on rare, hard-to-predict words.",
+      "critique": "Very small scale (at most 500M parameters, 10B tokens), and the grown-checkpoint control covers only 150M and 250M. Latency is measured at batch size 1, where parallel branches are nearly free; at larger batches the second branch competes for compute. Perplexity-style wins are not shown on downstream reasoning tasks in the abstract.",
+      "authors": [
+        "Jonathan Williams",
+        "Wenhao Chai",
+        "Esin Türeci",
+        "Karthik R. Narasimhan"
+      ],
+      "arxiv_id": "2612.04683"
+    },
+    {
+      "id": "headstart-parallel-drafting",
+      "kind": "paper",
+      "title": "HeadStart: Verifier-Guided Parallel Drafting for Speculative Decoding",
+      "url": "https://arxiv.org/abs/2612.06227",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "HeadStart overlaps drafting with verification using a probe on verifier states; up to +54 points AR-normalized speedup on one H200",
+      "summary": "In speculative decoding the drafter normally waits for the verifier's result before drafting the next block. HeadStart puts a lightweight probe on the verifier's intermediate representations to rank the likely verification outcomes early, and a frozen drafter prepares outcome-conditioned continuations for those outcomes in one packed pass, so the next draft is ready when verification finishes.",
+      "result": "Output matches sequential decoding under the evaluated greedy settings. Across seven benchmark suites on a single H200, it improves AR-normalized speedup over sequential drafting by up to 54 points with the DFlash drafter and up to 44 points with DSpark.",
+      "critique": "Gains are reported as 'up to' and in percentage points of normalized speedup, so the typical improvement is not clear from the abstract. Losslessness is stated only for greedy decoding; sampling is not covered. Single-GPU, likely low-batch evaluation; extra drafter work for unchosen outcomes may hurt at high concurrency, which is not discussed in the abstract.",
+      "authors": [
+        "Disha Maheshwari",
+        "Yong Liu",
+        "Yingyan Celine Lin"
+      ],
+      "arxiv_id": "2612.06227"
+    },
+    {
+      "id": "qwen4-35b-a3b-weights",
+      "kind": "release",
+      "title": "Qwen4-35B-A3B (open-weight hybrid linear-attention MoE)",
+      "url": "https://cellcog.ai/blog/qwen4-35b-a3b/",
+      "source": "CellCog blog (secondary)",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "Qwen4-35B-A3B weights out: 35B/3B-active MoE, 3:1 Gated DeltaNet to sparse-attention layers, 1M context, Apache 2.0",
+      "summary": "Material update to yesterday's item on Qwen4 support in Hugging Face Transformers: Alibaba's Qwen team has now released weights (plus an FP8 version) on 4 December 2026. Per the model card as quoted by CellCog: 35B total / 3B active parameters, 256 experts with 8 routed + 1 shared active per token, 40 layers in ten blocks of three Gated DeltaNet linear-attention layers plus one Qwen Sparse Attention layer, a 20B n-gram embedding table, a 2B multi-token-prediction head, 1,048,576-token native context, and a built-in vision encoder. Apache 2.0; training data and code not released.",
+      "result": "Qwen's own chart, as quoted: DeepSWE v1.1 61.8 vs 58.7 for Qwen3.8-Flash-Next; Terminal Bench 4.1 21.2 vs 24.2; GPQA 86.9 vs 91.7; beats Qwen3.8-Flash-Next on 6 of 12 tests. Separate coverage (The Decoder, via an aggregator) reports it as roughly 6x cheaper per task than its predecessor ($0.55 per task).",
+      "critique": "Rests on secondary coverage: the Hugging Face model card and the 'Welcome Qwen 4' blog post could not be fetched in this run, so every spec above is as quoted by CellCog and should be checked against the card. Benchmarks are vendor-reported, several are cited from Artificial Analysis, and one (Work360) is Qwen's in-house benchmark. No technical report yet, so the n-gram embedding table, Qwen Sparse Attention and training compute are undocumented.",
+      "authors": [
+        "Qwen Team, Alibaba"
+      ]
+    },
+    {
+      "id": "chalice-fp4-ptq",
+      "kind": "paper",
+      "title": "CHALICE: Hardware-Legal Code and Scale Optimization for FP4 Quantization",
+      "url": "https://arxiv.org/abs/2612.04850",
+      "source": "arXiv",
+      "category": "efficiency",
+      "on_focus": true,
+      "headline": "CHALICE jointly optimizes FP4 codes, stored scales and a global multiplier for MXFP4/NVFP4 PTQ; up to +2.6 AIME25 on Qwen3.5-9B",
+      "summary": "Post-training quantization for 4-bit LLM weights in the MXFP4 and NVFP4 hardware formats. Instead of choosing codes given fixed scales, CHALICE jointly optimizes the 4-bit codes, the stored (hardware-representable) block scales and a global multiplier under a single quadratic layer-output reconstruction objective, so the result stays legal for the hardware format.",
+      "result": "Across ten model-format blocks (three Qwen, two Llama-3.1 models, each in MXFP4 and NVFP4), perplexity is within 0.09 of the strongest baseline in eight; CHALICE leads the average in four blocks and AIME25 in three, by up to 2.6 points on Qwen3.5-9B at NVFP4. Ablation on that model: calibration layer loss 3.82 to 3.13, WikiText-2 perplexity 9.28 to 8.81.",
+      "critique": "Baselines are described only as 'existing PTQ algorithms' in the abstract, so the comparison set (GPTQ? MR-GPTQ? QuaRot-style rotations?) is unknown. The method leads in fewer than half the blocks, so this is a modest, mixed improvement. Weight-only; activation quantization and quantization time are not reported.",
+      "authors": [
+        "Hongyaoxing Gu",
+        "Keke Li",
+        "Zhuoyuan Wu",
+        "Hengrui Ma",
+        "Ruilin Hu",
+        "Jun Zhang",
+        "Xinle Du",
+        "Jie Zhang",
+        "Wei Zhang",
+        "Yue Li",
+        "Mingcheng Wan"
+      ],
+      "arxiv_id": "2612.04850"
+    },
+    {
+      "id": "ffn-neuron-pruning-benchmark",
+      "kind": "paper",
+      "title": "Remove, Compensate, Fold or Factorize? Benchmarking FFN Neuron Pruning in LLMs",
+      "url": "https://arxiv.org/abs/2612.05711",
+      "source": "arXiv",
+      "category": "efficiency",
+      "on_focus": true,
+      "headline": "Benchmark of 28 FFN neuron-pruning methods on six LLMs: a least-squares refit halves zero-shot spread; latency gains need CUDA graphs",
+      "summary": "A controlled benchmark of 28 FFN neuron (width) pruning methods with public code, plus four controls (including random selection with and without refitting), on six models. Methods are grouped by what they do with removed neurons: remove, compensate, fold or factorize. Also measures actual decode latency.",
+      "result": "A least-squares refit of the kept neurons halves the mean zero-shot spread between methods (15.1 to 7.8 points). With refitting, magnitude selection moves from below random to above refitted random, but refitted random still trails the best method by 2.7-8.3 points on 7-8B models. MMLU degrades faster than zero-shot accuracy for the best methods. Width pruning reduces batch-1 decode latency only when CUDA graphs are used.",
+      "critique": "A benchmark rather than a new method; useful mainly as a sanity check on prior claims. Models top out around 7-8B, and the abstract does not name them. Latency is reported at batch 1 only; throughput at serving batch sizes, and comparison against quantization at equal memory, are not mentioned.",
+      "authors": [
+        "Jose I. Mestre",
+        "Alberto Fernández-Hernández",
+        "Cristian Pérez-Corral",
+        "Vicent Navarro Arroyo",
+        "Manuel F. Dolz",
+        "Enrique S. Quintana-Ortí"
+      ],
+      "arxiv_id": "2612.05711"
+    },
+    {
+      "id": "laland-rwkv-diffusion-long-context",
+      "kind": "paper",
+      "title": "Solving One Problem with Another: Linear-Cost Diffusion for Long-Context Language Modeling",
+      "url": "https://arxiv.org/abs/2612.05460",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "LaLanD pairs masked diffusion with bidirectional RWKV-7 for linear-cost long-context LMs; 1.3B leads DiffuMamba on 14/16 LongBench tasks",
+      "summary": "Masked diffusion LMs use bidirectional full attention, which is quadratic and is recomputed at every denoising round. LaLanD replaces it with bidirectional RWKV-7 recurrence under an absorbing-mask diffusion objective, so each of K denoising rounds costs O(K(H+N)) sequence-mixing operations with fixed-size recurrent states. A 1.3B model is trained from scratch on 120B DCLM tokens.",
+      "result": "Lower masked-diffusion perplexity estimates than published full-attention MDLM and DiffuMamba at the same token budget on 5 of 7 test corpora. Six-task zero-shot accuracy 40.11%, described as competitive with the 7.2B B3D-RWKV and above DiffuMamba. Leads DiffuMamba on 14 of 16 LongBench-derived tasks; 64K-to-1K relative perplexity 0.901 vs 21.720 in the abstract's comparison.",
+      "critique": "Compared against published numbers rather than re-run baselines, and against other diffusion LMs only, not against an autoregressive model of the same size. Diffusion perplexities are upper-bound estimates and not directly comparable to AR perplexity. Wall-clock speed is not reported, only operation counts, and 40% six-task accuracy is low in absolute terms.",
+      "authors": [
+        "Jiaquan Zhang",
+        "Yunbo Long",
+        "Pengze Li",
+        "Zihang Zeng",
+        "Xi Chen"
+      ],
+      "arxiv_id": "2612.05460"
+    },
+    {
+      "id": "budget-decides-drafter",
+      "kind": "paper",
+      "title": "The Budget Decides the Drafter: Cross-Entropy Rates for Speculative Decoding",
+      "url": "https://arxiv.org/abs/2612.04869",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "A B-node draft tree accepts ~log B / drafter cross-entropy tokens, so the best drafter sharpness depends on the draft budget",
+      "summary": "Argues there is no budget-independent 'best drafter'. A tree of B draft nodes accepts about log B / C_T(q) tokens, where C_T(q) is the drafter's cross-entropy on the target model's text. It follows that the best drafter sharpness (probability tempering) differs between short chains and large trees, and the paper calibrates sharpness per budget from a few responses.",
+      "result": "Across 13 drafters in three families, the best sharpness is higher for 8-token chains than for 256-node trees. Sharpness tuned for 256-node trees costs under 1% more target calls on 8-node trees but 3-7% more on 8-token sampled chains. On three larger Qwen3 and Gemma drafters, sharpness calibrated from ten responses cuts tree target calls by 10-14% on held-out responses. In vLLM with a Llama-3.2-1B drafter at temperature 1.5, sampled drafting is 1.94x faster than autoregressive decoding, while default greedy drafting is slower.",
+      "critique": "Single-author analysis paper; the scaling law is an approximation whose fit quality is not quantified in the abstract. Most gains are in target-call counts rather than wall-clock time; the only wall-clock number is at an unusual temperature of 1.5. Learned draft heads (EAGLE-style) are not clearly among the 13 drafters.",
+      "authors": [
+        "Taiheng Pan"
+      ],
+      "arxiv_id": "2612.04869"
+    },
+    {
+      "id": "trip-thoughtful-pretraining",
+      "kind": "paper",
+      "title": "Thoughtful Prediction for Data-Efficient Pretraining",
+      "url": "https://arxiv.org/abs/2612.05253",
+      "source": "arXiv",
+      "category": "training",
+      "on_focus": true,
+      "headline": "TRIP alternates reasoning RL and continued pretraining on generated thoughts; at 8B it matches standard CPT given 3x more unique tokens",
+      "summary": "Targets the data-constrained regime, where unique pretraining tokens run out before compute. TRIP alternates two phases: reinforcement learning that trains the model to produce reasoning ('thoughts') that helps predict the next text, and continued pretraining (CPT) on the text interleaved with those thoughts, so each unique token is used more effectively.",
+      "result": "In data-constrained CPT on a corpus of machine-learning papers, TRIP matches standard CPT given 1.94x more tokens. At 8B parameters it matches standard CPT given 3x more unique tokens.",
+      "critique": "Data efficiency is bought with extra compute (RL rollouts and longer sequences with thoughts), and the abstract does not report the compute multiplier, which matters for whether this is a net win. Evaluated on a single narrow domain corpus; generality to web-scale pretraining is untested. Comparison is to plain CPT, not to other data-reuse methods such as repetition schedules or synthetic rephrasing.",
+      "authors": [
+        "Jack Hsieh",
+        "Neil Band",
+        "Tengyu Ma",
+        "Tatsunori Hashimoto"
+      ],
+      "arxiv_id": "2612.05253"
+    },
+    {
+      "id": "mccandlish-claude-training-compute",
+      "kind": "news",
+      "title": "Anthropic co-founder says most 2026 Claude models were trained with under 1e26 FLOPs",
+      "url": "https://emergent.sh/news/anthropic-most-2026-claude-models-trained",
+      "source": "Emergent (secondary)",
+      "category": "scaling",
+      "on_focus": false,
+      "headline": "Anthropic's Sam McCandlish reportedly says most Claude models released in 2026 were trained with under 1e26 FLOPs",
+      "summary": "According to the article, Anthropic co-founder Sam McCandlish wrote on X on 4 December that most Claude models Anthropic released this year were 'trained with less compute than 1e26 FLOPs', that people overestimate Anthropic's training compute, and that 'a huge proportion' of recent progress comes from algorithmic gains. The remark came as Anthropic backed a proposed 1e25 FLOPs threshold for large developers (one-tenth of the 1e26 line in California's SB 53); David Sacks disputed the framing, arguing leading models train near 1e27 FLOPs.",
+      "critique": "Rests on secondary coverage: the article does not link McCandlish's post, and no primary source was retrieved, so the exact wording and date are unverified. Off focus for this digest but relevant to compute-scaling assumptions. 'Most' models and the 1e26 bound give no per-model figures, and the claim arrives in the middle of a policy debate in which the threshold matters to Anthropic.",
+      "authors": [
+        "Sam McCandlish"
+      ]
+    }
+  ]
+}

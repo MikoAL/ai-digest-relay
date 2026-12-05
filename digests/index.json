@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-04T09:28:45+08:00",
+  "updated_at": "2026-12-05T09:35:00+08:00",
   "digests": [
+    {
+      "date": "2026-12-05",
+      "item_count": 12,
+      "on_focus_count": 11,
+      "top_headline": "Ark routes each token to either a softmax KV cache or a fixed-size recurrent state; ~90% less memory than Transformers at 400M-2B",
+      "json": "digests/2026-12-05.json",
+      "md": "digests/2026-12-05.md"
+    },
     {
       "date": "2026-12-04",
       "item_count": 12,
