@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-05T09:35:00+08:00",
+  "updated_at": "2026-12-06T09:34:07+08:00",
   "digests": [
+    {
+      "date": "2026-12-06",
+      "item_count": 10,
+      "on_focus_count": 8,
+      "top_headline": "TensorLean formally verifies PTX for FlashAttention-2/3/4, DeepGEMM and Liger kernels; reports 66 previously unknown bugs",
+      "json": "digests/2026-12-06.json",
+      "md": "digests/2026-12-06.md"
+    },
     {
       "date": "2026-12-05",
       "item_count": 12,
