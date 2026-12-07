@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-06T09:34:07+08:00",
+  "updated_at": "2026-12-07T09:33:10+08:00",
   "digests": [
+    {
+      "date": "2026-12-07",
+      "item_count": 10,
+      "on_focus_count": 9,
+      "top_headline": "SGLang hits v1.0: plugin points for kernels and attention backends, experimental Rust serving stack, sgl-router replaces gateway",
+      "json": "digests/2026-12-07.json",
+      "md": "digests/2026-12-07.md"
+    },
     {
       "date": "2026-12-06",
       "item_count": 10,

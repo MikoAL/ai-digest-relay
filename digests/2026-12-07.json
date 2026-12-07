@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-07",
+  "generated_at": "2026-12-07T09:33:10+08:00",
+  "notes": "Monday in Taipei. arXiv's Sunday-evening batch (listing dated Monday 7 December 2026) was announced about 20 minutes before this run started, but every fetch of the arXiv /new listings returned a stored copy of the Friday 4 December listing, and search had not indexed any 2612.07xxx papers yet. So today's papers come from the parts of the Friday cs.LG and cs.CL listings not covered before, plus a late-November paper that reached Hugging Face Daily Papers on 4 December. The Monday batch should show up in tomorrow's digest. No arXiv abstract pages were read apart from 2612.03155 and the Sol³ PDF. Other paper summaries rest on the abstract as shown in the listing, read through a summarizing fetch, so check figures against the papers. Skipped because the fetch approval went unanswered: the Hugging Face paper pages for Probabilistic Transformers (2612.05810), Sol³ (2611.32562; read from the arXiv PDF instead), LiteCa (2612.06318), ScaleTok (2612.06314), SpecWAM (2612.05210) and 'Training Expressive Video Diffusion World Models from Scratch in Under 50 GPU Hours' (2612.06312). Denied by the permission system: the unread tail (from 400K characters) of the Friday cs.CL listing, and export.arxiv.org's cs.LG past-week listing. Hugging Face Daily Papers showed only the 4 December page. The Hacker News feed had no new architecture or efficiency stories. Also seen but not included: Stanford Hazy Research's 'Plato's Key' cross-model representation transfer (blog dated 25 Nov, too old), DeepSeek and MiniMax running production models on Huawei Ascend (secondary coverage only), MORS sparse factorization (2612.04379), CurveK (2612.05252) and Spancast (2612.05048), which give no numbers in their abstracts.",
+  "items": [
+    {
+      "id": "sglang-v1-0",
+      "kind": "release",
+      "title": "SGLang v1.0.0",
+      "url": "https://www.lmsys.org/blog/2026-12-04-sglang-v1/",
+      "source": "LMSYS blog",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "SGLang hits v1.0: plugin points for kernels and attention backends, experimental Rust serving stack, sgl-router replaces gateway",
+      "summary": "SGLang v1.0.0 (4 Dec) gathers the v0.5 series into a release with stated compatibility rules. Platforms and plugins can now register their own kernels, attention backends and HiCache storage backends without patching SGLang. FA3 and FlashMLA ship as separate wheels. An experimental Rust frontend, off by default, serves OpenAI-compatible routes, /v1/responses and the Anthropic Messages API, and does chat-template and multimodal preprocessing. sgl-router v0.1.0 replaces sgl-model-gateway and offers cache-aware routing for multi-turn agent traffic. Kernel work covers attention, GEMM and MoE, including low-bit MoE, and DSpark adds confidence-driven variable-length speculative verification. Breaking changes: deprecated flags now fail at startup, unsupported speculative settings are rejected instead of being adjusted silently, and admin routes need --admin-api-key. The PyPI package needs CUDA 13.",
+      "critique": "The post has no benchmarks. It points to the release notes for performance, so no speedup over v0.5.23 or vLLM can be checked from it. sgl-router does not yet do TLS termination or rate limiting, so deployments that relied on the old gateway for those need another component. The Rust stack is experimental. Requiring CUDA 13 for the PyPI wheel can block upgrades on older clusters. The 'hundreds of thousands of GPUs' production figure is the project's own claim."
+    },
+    {
+      "id": "nvidia-nim-tuning-throughput",
+      "kind": "news",
+      "title": "How NVIDIA NIM Tuning Delivers 2x Throughput for Open Models",
+      "url": "https://developer.nvidia.com/blog/how-nvidia-nim-tuning-delivers-2x-throughput-for-open-models/",
+      "source": "NVIDIA Technical Blog",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "NVIDIA: tuned NIM engine profiles give 1.39x geomean (up to 2x) output throughput over default vLLM across 58 model–GPU pairs",
+      "summary": "Weights, checkpoint and tensor parallelism stay fixed (TP1). NIM tuning changes only serving-engine settings per model and GPU: KV-cache precision (FP8, or MXFP4 for GPT-OSS-120B), MXFP8 MoE activations, per-batch token budgets, prefill batch size, in-flight request caps, async scheduling, CUDA-graph capture sizes, compiler fusions, attention and MoE kernel choice, KV offload for long context, and MTP, EAGLE3 or DSpark speculative decoding where accuracy policy allows. Operating points must keep mean ITL ≤20 ms and mean TTFT ≤10 s.",
+      "result": "1.39x geometric-mean output tokens/s per GPU over the base vLLM recipe across 58 model–GPU combinations (37 models, B200/H200/GB300). Gemma 4 26B A4B: 2.01x on one H200 (baseline 258 tok/s/GPU). Llama 3.1 8B NVFP4: 1.96x on GB300. Nemotron 3.5 Lightning 30B: 1.88x on B200. GPT-OSS-120B with EAGLE3: 1.82x on B200. Some pairs, such as Mistral Small 4 on H200, gained ≤3%.",
+      "critique": "This is vendor benchmarking against untuned defaults, not against a hand-tuned vLLM or SGLang setup, so it measures tuning headroom more than an engine advantage. Lower KV and activation precision and speculative decoding can change outputs. The post says profiles meet 'policy and accuracy requirements' but reports no accuracy numbers. Results are TP1 only, with no multi-GPU or disaggregated serving, and are not independently reproduced."
+    },
+    {
+      "id": "sol3-hierarchical-sparse-attention-video",
+      "kind": "paper",
+      "title": "Sol³: Accelerating Video Diffusion for Free via Hierarchical Sparse Attention Routing",
+      "url": "https://arxiv.org/pdf/2611.32562",
+      "source": "arXiv (via HF Daily Papers)",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "Sol³: training-free block→token sparse attention routing for video DiTs; 3.07x attention speedup at 86% sparsity on Wan2.2",
+      "summary": "Sol-Attn computes some attention blocks exactly and approximates the rest with block representatives, but its block-level decisions still spend exact compute on many low-response tokens. Sol³ routes at three levels: Full blocks computed exactly, Mixed blocks, and individual tokens inside Mixed blocks. Each level's threshold is mean + β·σ of its candidate scores (Gaussian-guided routing), and each level uses its own statistic (block-center correlation; a difficulty score from block size, Value dispersion and Key variance; raw token relevance). Unselected members are folded in as count-weighted block summaries and normalized jointly with the exact terms. No weights change.",
+      "result": "Wan2.2-14B I2V, 720p, 81 frames: 3.07x attention / 1.88x denoising speedup at 86.4% sparsity, vs Sol-Attn 2.45x / 1.46x. PSNR 25.81 vs 25.55, VBench avg 71.11 vs FlashAttention-2 dense 71.41. HunyuanVideo 720p: 2.84x vs Sol-Attn 2.25x, PSNR 24.90 vs 22.60. On H3-Base it beats PISA (2.27x vs 1.98x). Measured on a single A800.",
+      "critique": "Speedups are reported mainly against Sol-Attn, the method it extends, and PISA. Other sparse video-attention methods such as VORTA or per-query routed attention are not in the headline comparison. VBench still drops slightly vs dense (71.11 vs 71.41; 74.59 vs 74.98 on H3-Base), and camera-motion consistency on SANA-WM falls from 0.950 to 0.900. Results are on A800 only, β is a tuned hyperparameter, and end-to-end gains (1.4–1.9x) are well below attention-only gains. Submitted in late November; included because it reached HF Daily Papers on 4 December.",
+      "authors": [
+        "Guoxin Fan",
+        "Weilun Feng",
+        "Chuanguang Yang",
+        "Mingqiang Wu",
+        "Xiaokun Liu",
+        "Jitao Lu",
+        "Zhulin An",
+        "Libo Huang",
+        "Boyu Diao",
+        "Di Gao",
+        "Yongjun Xu"
+      ],
+      "arxiv_id": "2611.32562"
+    },
+    {
+      "id": "linear-attention-superlinear-capacity",
+      "kind": "paper",
+      "title": "Linear Attention Has Superlinear Capacity",
+      "url": "https://arxiv.org/abs/2612.03155",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "Theory: a Hebbian linear-attention head with chosen key/value codes stores Ω(d^{3/2}) associations under approximate retrieval",
+      "summary": "How many key-value associations can one d-dimensional Hebbian (outer-product) linear-attention head store and retrieve? Unlike random-key analyses, the authors let keys and values be chosen deliberately, provided the codes work for every assignment of values to keys. They separate three retrieval criteria: exact reconstruction, approximate reconstruction, and identification of the stored value.",
+      "result": "Exact reconstruction is capped at capacity d. Explicit constructions reach Ω(d^{5/4}) associations for approximate reconstruction and Ω(d^{3/2}) for identification, with an O(d²) upper bound.",
+      "critique": "Purely theoretical, with no trained models or language-modeling experiments. The constructions use designed codes, not keys and values learned through projections, and plain Hebbian writes, not the gated or delta-rule updates of modern linear-attention and SSM layers. So the link to practical recall limits (e.g. on associative-recall benchmarks) is not shown. The gap between the lower bounds and O(d²) is left open. First listed in the 3 Dec batch and noted, but not covered, in an earlier digest.",
+      "authors": [
+        "Hao Guo",
+        "Sudhaunshu Hardikar",
+        "Simon Dennis",
+        "Rivaan Patil",
+        "Kevin Shabahang"
+      ],
+      "arxiv_id": "2612.03155"
+    },
+    {
+      "id": "speedforce-hardware-aligned-message-passing",
+      "kind": "paper",
+      "title": "SpeedForce: Hardware-Aligned Message Passing for Neural Network Interatomic Potentials",
+      "url": "https://arxiv.org/abs/2612.04770",
+      "source": "arXiv",
+      "category": "efficiency",
+      "on_focus": true,
+      "headline": "SpeedForce: register-resident message passing for interatomic-potential GNNs, up to 72.7x faster than leading NNIPs",
+      "summary": "Message-passing neural network interatomic potentials are bound by global-memory traffic. SpeedForce's block projects features densely once per atom and accumulates messages in on-chip registers, not in global memory: the kernel design follows the hardware, not a generic scatter/gather.",
+      "result": "Up to 72.7x faster energy and force computation than leading NNIPs, with 0.94M parameters, and accuracy that 'matches or outperforms the best baselines' on the evaluated datasets. It handles a 412,776-atom system, 8.8x the largest system the baselines handle.",
+      "critique": "From the listing abstract only. The 72.7x is an 'up to' figure, and the abstract does not name the baselines, GPU, precision or system sizes behind it. 'Matches or outperforms' on accuracy is not quantified. A very small model (0.94M parameters) may trade expressiveness on harder chemistry. The domain is scientific ML, but the register-accumulation idea is a general kernel-design lesson.",
+      "authors": [
+        "Matthew Raffel",
+        "Alex Mote",
+        "Aaron Goyal",
+        "Lizhong Chen"
+      ],
+      "arxiv_id": "2612.04770"
+    },
+    {
+      "id": "paxa-syllable-rate-asr",
+      "kind": "paper",
+      "title": "Paxa PoopeyASR: A Syllable-Rate Speech Recognizer for Thai and English",
+      "url": "https://arxiv.org/abs/2612.05198",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "50.5M-param syllable-rate ASR matches a 337M model on Thai/English CER at 2.0 GFLOP per audio second, 161x real time on CPU",
+      "summary": "Most ASR encoders spend compute per audio frame. This 50.5M-parameter recognizer does most of its computation per syllable instead, which cuts the sequence length the bulk of the network processes for Thai and English.",
+      "result": "Weighted CER 13.33 vs 13.48 for the 337M-parameter VISAI OpenSpeech. 2.0 GFLOP per second of audio and 161x real time on 8 CPU threads. Against an equal-size CTC model: 13% relative lower error with 39% less compute.",
+      "critique": "From the listing abstract only. There is a single external comparison (VISAI OpenSpeech), and Whisper-class or other efficient models are not compared, at least in the abstract. Results are for Thai and English only. How syllable boundaries are found, and how robust that is to noise or code-switching, is not described in the abstract. The 161x real-time figure depends on the CPU, which is not named.",
+      "authors": [
+        "Pakorn Nathong",
+        "Phatrasek Jirabovonvisut",
+        "Chompakorn Chaksangchaichot"
+      ],
+      "arxiv_id": "2612.05198"
+    },
+    {
+      "id": "confidence-driven-modality-selection",
+      "kind": "paper",
+      "title": "Confidence-Driven Incremental Modality Selection for Efficient Inference with Large Multimodal Models",
+      "url": "https://arxiv.org/abs/2612.04662",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "Text-first LMM inference that adds the image only on low next-token confidence cuts cost 26.3% while raising balanced accuracy 3.0%",
+      "summary": "Inference-time routing for large multimodal models on classification tasks: run text-only first, and add the image (paying for its many visual tokens) only when the model's next-token confidence on the text-only pass is low.",
+      "result": "Across six classification datasets and five LMMs: +3.0% average balanced accuracy vs always using text+image, with 26.3% lower inference cost.",
+      "critique": "From the listing abstract only. It covers classification tasks only, not open-ended generation, where single-token confidence is a weaker signal. The cost metric (tokens, FLOPs or wall-clock) and the confidence threshold's tuning are not given in the abstract. Text-only beating text+image on some datasets suggests the tasks are text-heavy, which flatters the method. There is no comparison with visual-token pruning baselines.",
+      "authors": [
+        "Md Ibrahim Ibne Alam",
+        "Parikshit Ram",
+        "Koushik Kar",
+        "Horst Samulowitz"
+      ],
+      "arxiv_id": "2612.04662"
+    },
+    {
+      "id": "noise-cheap-truncation-not-compression",
+      "kind": "paper",
+      "title": "Noise Is Cheap, Truncation Is Not: Retraining-Free Compression and Edge Deployment of a Transformer-to-Gradient-Boosting Emergency Triage Model under a Non-Inferiority Rule",
+      "url": "https://arxiv.org/abs/2612.04455",
+      "source": "arXiv",
+      "category": "efficiency",
+      "on_focus": true,
+      "headline": "Ten retraining-free compressions of a FlauBERT+XGBoost triage model judged by non-inferiority: 6 pass, the fastest (78x) fails",
+      "summary": "Rather than reporting accuracy-vs-speed curves, the authors judge ten retraining-free compression settings by a pre-set clinical non-inferiority rule. The settings are dynamic INT8, simulated INT4, structured pruning and representation distillation, applied to a FlauBERT encoder feeding an XGBoost head for emergency triage. The title's finding: perturbation-style compression (quantization noise) is tolerated, while truncation (removing structure) is not.",
+      "result": "Six configurations pass and four fail, including the fastest (78x). The retained configuration loses 0.011 weighted kappa and, on two Grid'5000 nodes, cuts median latency 2.0–3.9x and energy per prediction 2.9–6.0x.",
+      "critique": "From the listing abstract only. It covers one small encoder and one clinical task, and INT4 is simulated rather than run on real low-bit kernels, so the reported speedups exclude it. The non-inferiority margin determines which settings pass. The main value is evaluation methodology rather than a new compression technique.",
+      "authors": [
+        "Mohammed Berrajaa",
+        "Daniel Balouek",
+        "Slim Hammadi",
+        "Edouard Lansiaux"
+      ],
+      "arxiv_id": "2612.04455"
+    },
+    {
+      "id": "compiling-programs-into-moe-experts",
+      "kind": "paper",
+      "title": "Compiling Deterministic and Continuous Programs into Pretrained Transformer Weights",
+      "url": "https://arxiv.org/abs/2612.04520",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "Closed-form method writes programs into rarely routed MoE experts without changing tensor shapes; capability changes stay within noise",
+      "summary": "A zero-gradient, closed-form procedure that embeds deterministic and continuous programs into pretrained MoE weights. It uses experts the router rarely selects on calibration data ('calibration-cold'), keeping tensor shapes and parameter counts fixed, so the model's architecture and serving footprint stay the same.",
+      "result": "Across three compiled builds evaluated on five capability benchmarks and held-out web text, observed capability changes are small and every paired confidence interval spans zero. The cold-expert circuits decay over longer fine-tuning horizons.",
+      "critique": "Single-author paper. The abstract shows no damage to the host model but gives no measure of how well the compiled programs execute, or of their accuracy or speed relative to tool calls. It relies on experts being truly unused in deployment traffic, not just on calibration data. The decay under fine-tuning limits durability. Models and scale are not given in the abstract.",
+      "authors": [
+        "Mark Marosi"
+      ],
+      "arxiv_id": "2612.04520"
+    },
+    {
+      "id": "amazon-chronos-3",
+      "kind": "release",
+      "title": "Chronos-3: Steering forecasts with natural language",
+      "url": "https://amazon.science/blog/introducing-chronos-3-steering-forecasts-with-natural-language",
+      "source": "Amazon Science blog",
+      "category": "other",
+      "on_focus": false,
+      "headline": "Amazon releases Chronos-3 time-series models (Apache 2.0) that take text context; reports ~30% lower error when text is added",
+      "summary": "Chronos-3 (4 Dec) comes in five sizes, Tiny to Large, with open weights under Apache 2.0. A frozen Qwen3-Embedding-0.6B encodes text into tokens prepended to the time-series tokens, with binary event markers for the time steps each statement refers to. It is trained on synthetic series with injected events and templated text. At inference an LLM translates domain context into the restricted vocabulary. A separate aggregation layer forecasts totals, maxima or minima over a horizon.",
+      "result": "Adding text cuts forecast error about 30% on average on fev-text (515 forecasts, 44 tasks). Chronos-3-Base beats Chronos-2 on about 90% of tasks. Chronos-3 with Opus 5.5 as translator scores 59.1 skill vs 61.7 for Opus 5.5 forecasting directly, while running about 12x faster and costing about 98% less per 1,000 forecasts.",
+      "critique": "Off focus (time-series forecasting). The post gives no parameter counts. Leaderboard ranks on fev-bench, GIFT-Eval and TIME appear only in a chart, and fev-bench and fev-text are Amazon's own benchmarks. The direct-LLM baselines are more accurate (61.7–62.1 vs 59.1), so the case rests on cost and latency. Text steering is trained on templated synthetic text, so robustness to free-form context is unproven."
+    }
+  ]
+}
