@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-08",
+  "generated_at": "2026-12-08T09:29:04+08:00",
+  "notes": "Tuesday in Taipei. Papers come from arXiv's Monday 7 December 2026 cs.LG and cs.CL /new listings, not covered before; every fetch returned a stored copy of that listing, so Tuesday's batch (announced about 20 minutes before this run) was not reachable and should appear tomorrow. Only characters 0-300K of the 855K-character cs.LG listing and 0-100K of the 325K-character cs.CL listing were read, so later entries and cross-lists may be missed. No arXiv abstract pages were read: fetches of the abstract pages for 2612.07395, 2612.06330, 2612.07603, 2612.06719 and 2612.06332 were declined (approval went unanswered), so paper summaries rest on the listing abstracts read through a summarizing fetch; check figures against the papers. LoD Attention benchmark numbers come from the authors' Featherless blog. The diclogic/ai-daily-digest GitHub issue failed to load. Hugging Face Daily Papers was not covered (search returned only guides and mirrors) and no usable Hacker News front-page result turned up. MiniMax M4 was skipped on 5-6 Dec for lack of a primary source; its official blog was found today. Also seen but not included: Twinkle multi-tenant post-training infrastructure (2612.07153), VISTA multi-teacher on-policy distillation (2612.07534), Loop2Vec looped-LLM retrievers (2612.07682), GraphGram embedding compression (2612.07240), ReAnchor AR-to-block-diffusion transfer (2612.07364), Coordination or Conditioning parallel-decoding analysis for diffusion LMs (2612.06600), vLLM v0.26.0 (release date unclear), Amazon Chronos-3 (covered 7 Dec), OpenAI's exotic-spheres claim and ARC Prize 2026 results (off focus).",
+  "items": [
+    {
+      "id": "minimax-sparse-attention-2",
+      "kind": "paper",
+      "title": "MiniMax Sparse Attention 2: Hardware-Efficient Long-Context Modeling at Frontier Scale",
+      "url": "https://arxiv.org/abs/2612.07395",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "MiniMax Sparse Attention 2: shared-KV MQA plus block index branch; 4x smaller KV cache than MiniMax-M3, used in MiniMax-M4",
+      "summary": "MSA2 redesigns MiniMax's sparse attention around GPU limits. The main branch is multi-query attention with a single shared KV head; a lightweight index branch scores blocks and selects which ones the main branch attends to. The paper ships custom kernels and a context-parallel training system for it, and the design is deployed in all attention layers of MiniMax-M4.",
+      "result": "Per the abstract: per-token, per-layer KV cache is 4x smaller than MiniMax-M3, and sparse-attention throughput is 4.48x (FP8 prefill) and 8.00x (FP8 decode) that of the first MSA.",
+      "critique": "The headline speedups are against MiniMax's own previous MSA, not against other sparse schemes (DeepSeek-style indexed sparse attention, NSA) or dense FlashAttention baselines. Quality numbers for MSA2 versus dense attention at matched scale are not in the abstract as read. Only the listing abstract was read (the arXiv abstract page fetch was declined), so details and ablations are unverified here. Results come from a single frontier-scale production model and cannot be independently reproduced until M4 weights are released.",
+      "authors": [
+        "Xunhao Lai",
+        "Vito Zhang",
+        "Yufeng Yang",
+        "Weiqi Xu",
+        "Xiaoyu He",
+        "Xiaolong Li",
+        "Yanxi Wu",
+        "Haichao Zhu",
+        "Qingliang Zhang",
+        "Da Chen",
+        "Zihang Ma",
+        "Xingyi Han",
+        "Yulong Ao",
+        "Songquan Zhu",
+        "Jinkai Hu",
+        "Zhaowu Pan",
+        "Zekun Li",
+        "Jiayao Li",
+        "Ziyao Ren",
+        "Simin Xiong",
+        "Jingkai Zhou",
+        "Haohai Sun",
+        "Pengyu Zhao"
+      ],
+      "arxiv_id": "2612.07395"
+    },
+    {
+      "id": "minimax-m4",
+      "kind": "release",
+      "title": "MiniMax M4: The Intelligence Frontier Under Compute Constraints",
+      "url": "https://minimax.io/blog/m4",
+      "source": "MiniMax blog",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "MiniMax M4: 2.74T-parameter MoE, 66B active, 1M context, MSA2 in all 68 attention layers; weights promised after safety review",
+      "summary": "MiniMax's M4 blog describes a natively multimodal MoE with 2.74T total and 66B active parameters and a 1M-token context. All 68 attention layers use MSA2 (shared-KV MQA, fine-grained block-sparse attention, compressed multi-head indexing, two-layer lookahead index prediction). A companion system, MFlashKV, offloads most of the KV cache to SSD and keeps hot blocks and indices in HBM. RL used compute equal to 20% of pre-training compute, with specialist models trained in 28 domains and merged. Weights are not out yet; MiniMax says it will open them after safety evaluations, with some cyber capabilities reduced in the public version. API pricing is $0.80/M input and $3.10/M output tokens.",
+      "result": "Blog claims: 4x smaller per-token KV cache than M3, 4.48x prefill and 8x decode throughput, and at 100 TPS on Huawei's 950DT 3x the throughput of Kimi K3.1 on NVIDIA GB300 (Kimi figures cited from SemiAnalysis). Only named benchmark score in text: 38.2 on PostTrain Bench v1.2.",
+      "critique": "Benchmark tables are images and could not be read, so no quality comparison against named models is verified. The cross-vendor throughput claim compares different models on different hardware with third-party numbers for the competitor. The blog gives no publication date; the release appeared in coverage around 4-5 Dec. Weights are promised but not released, so the architecture claims cannot yet be checked independently."
+    },
+    {
+      "id": "level-of-detail-attention",
+      "kind": "paper",
+      "title": "Level of Detail Attention: Allocating Resolution Instead of Sparsity",
+      "url": "https://arxiv.org/abs/2612.06330",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "Level of Detail Attention keeps low-importance keys at reduced resolution instead of dropping them; over 6x faster attention at 128K",
+      "summary": "A training-free approximation to dense softmax attention. Instead of discarding unimportant keys (as top-k sparse attention does), LoD keeps them at lower resolution. Per the authors' Featherless blog: every 256 tokens, keys are clustered into centroids, each cluster split into 16-key pages; queries score centroids, open the top groups and then top pages, and run exact attention on those keys plus a sliding window and sink tokens, while everything else is folded into one averaged softmax term. Cost is O(N^1.5) for prefill and O(N^0.5) per decode step. A three-tier variant stores the KV cache in INT4.",
+      "result": "Abstract: over 6x faster attention in prefill and decode on Qwen3.8 at a 128K prompt, batch size 8. From the Featherless blog: 64K ProLong perplexity 1.557 (full) vs 1.561 (LoD) on Qwen3.8-27B; LongBench v2 52.09% full vs 52.09-52.68%; RULER 64K 96.17% full vs 93.42-94.39%. About 3x end-to-end speedup on MiniMax H3 video generation.",
+      "critique": "Speedups are versus full attention; no head-to-head against other training-free sparse or KV-compression methods (e.g. Quest, top-k retrieval attention) is reported in what was read. RULER drops by 2-3 points, which matters for retrieval-heavy long-context use. Benchmark numbers come from the authors' blog, not the arXiv page, whose fetch was declined. End-to-end latency including clustering overhead is not separated from attention-kernel time.",
+      "authors": [
+        "Daniel Goldstein",
+        "Masahiro Shimose",
+        "Eugene Cheah"
+      ],
+      "arxiv_id": "2612.06330"
+    },
+    {
+      "id": "run-exact-rest-compressed",
+      "kind": "paper",
+      "title": "Run Exact, Rest Compressed: Slot-Efficient Recurrent State Caching for Hybrid LLM Serving",
+      "url": "https://arxiv.org/abs/2612.07603",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "Hybrid-model serving: fp32 running recurrent state, int8 cached checkpoints sharing the KV pool; up to 2.2x SGLang throughput",
+      "summary": "Hybrid linear-attention/SSM LLMs carry a fixed-size recurrent state per request that limits batch slots in serving. The paper separates running states (actively updated) from resting states (prefix-cache snapshots and checkpoints). Each request keeps one fp32 running state; resting copies are stored as int8 checkpoints in a memory pool shared with the attention KV cache.",
+      "result": "Matches fp32 accuracy while reaching up to 2.2x the serving throughput of SGLang's best exact configuration. The abstract also reports that compressing the running state itself can cost up to 11 points of reasoning accuracy, which motivates keeping it exact.",
+      "critique": "Only the listing abstract was read (abstract page fetch declined), so which hybrid models, workloads and prefix-reuse rates produce the 2.2x figure is not verified. 'Up to' hides the typical gain. The baseline is SGLang's exact configuration; comparison against vLLM's hybrid cache management or other state-compression schemes is not mentioned.",
+      "authors": [
+        "Runguo Li",
+        "Dezhen Lu",
+        "Lingxiang Gao"
+      ],
+      "arxiv_id": "2612.07603"
+    },
+    {
+      "id": "kanroute-moe-routing",
+      "kind": "paper",
+      "title": "KANRoute: Learned Adaptive Expert Routing for Energy-Efficient Mixture-of-Experts Language Models",
+      "url": "https://arxiv.org/abs/2612.06719",
+      "source": "arXiv",
+      "category": "efficiency",
+      "on_focus": true,
+      "headline": "KANRoute adds a small KAN layer to frozen MoE routers so easy tokens use fewer experts; 12% energy saving per token on Jetson Orin",
+      "summary": "Post-hoc adaptive top-k for pretrained MoE LLMs. The original router stays frozen; a small Kolmogorov-Arnold Network layer is trained to decide how many experts each token needs, so easy tokens activate fewer experts.",
+      "result": "Qwen3-30B-A3B at a matched 5% perplexity increase: 6.15 of 8 experts per token vs 7.24 for the best training-free baseline. Jetson AGX Orin at about 2% perplexity increase, batch 1: 12.0% (Qwen1.5-MoE-A2.7B) and 11.3% (OLMoE-1B-7B) energy saved per token. A100: up to 23%, 36% and 50% of experts removed on three models at 5% perplexity increase.",
+      "critique": "Quality is reported only as perplexity increase; downstream task accuracy is not in the abstract. A 5% perplexity hit is not small. Energy is measured at batch size 1, where expert skipping helps most; at serving batch sizes variable per-token expert counts complicate batching and may not save time. No comparison against learned dynamic-k routers (only training-free baselines named). Abstract page fetch was declined.",
+      "authors": [
+        "Walaa Amer",
+        "Fadi Kurdahi"
+      ],
+      "arxiv_id": "2612.06719"
+    },
+    {
+      "id": "core-draft-spec-decoding",
+      "kind": "paper",
+      "title": "CORE-DRAFT: Cost-Reward Modeling for Draft Length Routing in Batched Speculative Decoding",
+      "url": "https://arxiv.org/abs/2612.06332",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "CORE-DRAFT picks batch-level speculative draft lengths by fractional optimization; 12-45% throughput over fixed 16-token drafts",
+      "summary": "In batched speculative decoding, longer drafts raise verification cost for the whole batch. CORE-DRAFT treats draft length as a batch-level cost-reward trade-off: at each verification step it estimates verification latency and expected accepted-token progress, then solves a fractional optimization to choose draft lengths.",
+      "result": "12.2% to 44.6% throughput gains across target models versus a fixed 16-token draft policy at batch size 32.",
+      "critique": "The baseline is a fixed draft length, which is weak; adaptive-length methods (e.g. confidence-based stopping, SpecDec++-style or CurveK-style selection) are the relevant comparison and are not named in the abstract. Results reported at a single batch size. Abstract page fetch was declined, so target/draft models and hardware are unverified.",
+      "authors": [
+        "Zezhen Ding",
+        "Zean Han",
+        "Ruihan Lin",
+        "Jiheng Zhang"
+      ],
+      "arxiv_id": "2612.06332"
+    },
+    {
+      "id": "gglr-moe-router",
+      "kind": "paper",
+      "title": "Learning Token-Population Geometry for Sparse Mixture-of-Experts",
+      "url": "https://arxiv.org/abs/2612.07026",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "GGLR MoE router centers and scales routing inputs with per-expert moving-average means; best loss and balance of 8 routers at 1.79B",
+      "summary": "GGLR is a learnable sparse-MoE router that tracks an exponential moving average of the inputs assigned to each expert and uses these population means to center and scale routing inputs. The authors argue it shapes how token populations are organized across experts rather than only balancing load.",
+      "result": "In a 1.79B-parameter model trained on Nemotron-CC-v2, GGLR has the lowest validation loss and global load imbalance among eight routing methods, cutting global maximal violation by 23.1% versus gain-normalized loss-free balancing.",
+      "critique": "Single scale (1.79B) and, as far as the abstract shows, single data mix; whether the gain survives at multi-billion-active scale is untested. The validation-loss gap size is not given in the abstract. Load-balance metrics do not translate directly into throughput, and no wall-clock numbers are reported. Read from the listing abstract only.",
+      "authors": [
+        "Yiyang Guo",
+        "Rui-Jie Zhu",
+        "Jing Qiao",
+        "Zhongzhu Zhou",
+        "Hao Ye"
+      ],
+      "arxiv_id": "2612.07026"
+    },
+    {
+      "id": "fast-slow-loop-moe",
+      "kind": "paper",
+      "title": "Fast and Slow Thinking in AI",
+      "url": "https://arxiv.org/abs/2612.06928",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "Controlled study of 19 adaptive-compute MoE designs over 50 runs: most gains fade with training; whole-block early exit tracks difficulty",
+      "summary": "Compares 19 adaptive-compute MoE language-model designs (dynamic expert counts, looping, early exit and others) in 50 training runs with parameter count controlled and realized FLOPs and throughput measured rather than nominal FLOPs. Proposes Fast-Slow Loop-MoE, which combines looped depth with MoE and whole-block early exit.",
+      "result": "Most adaptive designs' advantages shrink with longer training; whole-block early exit is the only scheme whose realized compute tracks token difficulty. Fast-Slow Loop-MoE gets the lowest validation loss (2.9916 ± 0.0010 over three seeds) and about 18% per-token FFN savings, allowing 22.4% more training tokens at equal compute, with 6,401 MB peak VRAM.",
+      "critique": "Peak VRAM of about 6.4 GB implies small models, so conclusions about which adaptive schemes work may not hold at scale. Single-author study; the 19 baselines are reimplementations whose tuning cannot be checked from the abstract. Reasoning-accuracy numbers are not given in what was read.",
+      "authors": [
+        "GuangYang Wu"
+      ],
+      "arxiv_id": "2612.06928"
+    },
+    {
+      "id": "distillation-without-completion",
+      "kind": "paper",
+      "title": "Distillation Without Completion: Decoupling On-Policy Distillation from Full Vocabularies and Full Rollouts",
+      "url": "https://arxiv.org/abs/2612.07748",
+      "source": "arXiv",
+      "category": "training",
+      "on_focus": true,
+      "headline": "DWC on-policy distillation uses sampled-vocabulary KL and fixed-length rollout windows; 29.1% more supervised tokens/s than full OPD",
+      "summary": "On-policy distillation is slowed by computing KL over the full vocabulary and by waiting for complete student rollouts. DWC replaces the full-vocabulary loss with a restricted forward KL over a sampled candidate subset, and trains on fixed-length rollout windows submitted before the rollout finishes.",
+      "result": "On one H100: 29.1% higher supervised-token throughput than full OPD, a 1.61x faster math distillation run, and six-benchmark macro-average accuracy up from 53.41% to 55.02%.",
+      "critique": "Single-GPU scale, so the gains may differ in multi-node RL-style pipelines where rollout and training are already overlapped. Teacher/student sizes are not stated in what was read. The accuracy gain is 1.6 points with no reported variance. The restricted KL is a biased estimator; the abstract does not show when it hurts. Read from the listing abstract only.",
+      "authors": [
+        "Yuyang Zhang",
+        "Yuxin Li"
+      ],
+      "arxiv_id": "2612.07748"
+    },
+    {
+      "id": "frequency-resident-fno-training",
+      "kind": "paper",
+      "title": "Differentiation-Fourier Duality: Frequency-Resident Training for Fourier Neural Operators",
+      "url": "https://arxiv.org/abs/2612.06640",
+      "source": "arXiv",
+      "category": "efficiency",
+      "on_focus": true,
+      "headline": "Fused FNO kernels keep the backward pass in the truncated spectrum; 2.4-3.5x faster training than the neuraloperator library",
+      "summary": "Shows that the backward pass of a truncated spectral (FNO) layer can stay in the truncated frequency domain instead of returning to the spatial grid. Builds fused GPU kernels on this, using FP16 Tensor Core transforms and tile-wise recomputation to cut activation memory.",
+      "result": "On The Well's nine 2D datasets (A100 and H200): 2.4x to 3.5x faster than the neuraloperator library with matching test error on Navier-Stokes. For four stacked layers at 1024x1024: 16x faster and 22x less memory than FP32 PyTorch.",
+      "critique": "The 16x/22x figure is against FP32 PyTorch, so much of it may come from FP16 alone; the fairer comparison is the 2.4-3.5x vs neuraloperator. Accuracy parity is shown on Navier-Stokes; whether FP16 spectra are stable on all nine datasets is not stated in what was read. Narrow to FNOs rather than LLMs. Single author; read from the listing abstract only.",
+      "authors": [
+        "Xinyang Wen"
+      ],
+      "arxiv_id": "2612.06640"
+    },
+    {
+      "id": "openeurollm-prelude-9b",
+      "kind": "release",
+      "title": "OpenEuroLLM Prelude 9B (WIP Research Artifact)",
+      "url": "https://huggingface.co/openeurollm/prelude",
+      "source": "Hugging Face model card",
+      "category": "training",
+      "on_focus": false,
+      "headline": "OpenEuroLLM Prelude 9B: Apache-2.0 base model in 35 languages with weights, intermediate checkpoints, data and configs public",
+      "summary": "A dense 9B decoder-only base model closely following Qwen3 (36 layers, hidden 4096, GQA with 32 heads/8 KV groups, QK-norm, RoPE base 2M), 256k-vocab SentencePiece tokenizer, context extended from 4K to 262K. Trained on up to about 10T tokens (roughly 80% English/math/code, 20% other languages across 35) with a WSD schedule in BF16 on 1,024 GPUs of Leonardo (CINECA). Weights, intermediate checkpoints, training data and configs are released under Apache 2.0.",
+      "critique": "The model card has no benchmark numbers in text, only charts comparing against Olmo3 and Marin, so quality claims are unverified here. Base model only: not instruction-tuned or safety-filtered. The card gives no release date; coverage dates it to about 7 Dec. Off focus architecturally (a standard Qwen3-style dense model), included for its open intermediate checkpoints, which are useful for training-dynamics research."
+    }
+  ]
+}

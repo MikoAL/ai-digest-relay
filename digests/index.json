@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-07T09:33:10+08:00",
+  "updated_at": "2026-12-08T09:29:04+08:00",
   "digests": [
+    {
+      "date": "2026-12-08",
+      "item_count": 11,
+      "on_focus_count": 10,
+      "top_headline": "MiniMax Sparse Attention 2: shared-KV MQA plus block index branch; 4x smaller KV cache than MiniMax-M3, used in MiniMax-M4",
+      "json": "digests/2026-12-08.json",
+      "md": "digests/2026-12-08.md"
+    },
     {
       "date": "2026-12-07",
       "item_count": 10,
