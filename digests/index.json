@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-08T09:29:04+08:00",
+  "updated_at": "2026-12-09T09:31:33+08:00",
   "digests": [
+    {
+      "date": "2026-12-09",
+      "item_count": 10,
+      "on_focus_count": 10,
+      "top_headline": "LoopMax: self-drafting for looped transformers, 9.9x average decode speedup and >16-token acceptance length vs autoregressive",
+      "json": "digests/2026-12-09.json",
+      "md": "digests/2026-12-09.md"
+    },
     {
       "date": "2026-12-08",
       "item_count": 11,
