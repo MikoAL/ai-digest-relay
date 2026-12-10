@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-09T09:31:33+08:00",
+  "updated_at": "2026-12-10T09:50:00+08:00",
   "digests": [
+    {
+      "date": "2026-12-10",
+      "item_count": 11,
+      "on_focus_count": 10,
+      "top_headline": "N-gram PLE: per-layer n-gram-keyed embedding tables with gates add +5.4 avg on a 1B dense model vs +0.7 for Engram",
+      "json": "digests/2026-12-10.json",
+      "md": "digests/2026-12-10.md"
+    },
     {
       "date": "2026-12-09",
       "item_count": 10,
