@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-10T09:50:00+08:00",
+  "updated_at": "2026-12-11T09:45:00+08:00",
   "digests": [
+    {
+      "date": "2026-12-11",
+      "item_count": 10,
+      "on_focus_count": 10,
+      "top_headline": "Async Attention: delaying use of attention outputs cuts decode attention latency 1.9-7.5x on GPU at 128k-10M context for -0.3 pt accuracy",
+      "json": "digests/2026-12-11.json",
+      "md": "digests/2026-12-11.md"
+    },
     {
       "date": "2026-12-10",
       "item_count": 11,
