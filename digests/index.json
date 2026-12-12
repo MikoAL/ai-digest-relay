@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-11T09:45:00+08:00",
+  "updated_at": "2026-12-12T09:40:22+08:00",
   "digests": [
+    {
+      "date": "2026-12-12",
+      "item_count": 11,
+      "on_focus_count": 11,
+      "top_headline": "Zyphra's ZAYA1.5-8B-Diffusion (8.8B MoE, 1.3B active) drafts 7 tokens by diffusion and verifies in one pass: 2.1x vs AR on one B200",
+      "json": "digests/2026-12-12.json",
+      "md": "digests/2026-12-12.md"
+    },
     {
       "date": "2026-12-11",
       "item_count": 10,
