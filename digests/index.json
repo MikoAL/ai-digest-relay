@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-12T09:40:22+08:00",
+  "updated_at": "2026-12-13T09:45:00+08:00",
   "digests": [
+    {
+      "date": "2026-12-13",
+      "item_count": 10,
+      "on_focus_count": 9,
+      "top_headline": "Trans-KV: streaming KV quantizer keeps every cache position; ~384 B/token/head cuts attention-output NMSE 65-81% vs 2-bit KIVI",
+      "json": "digests/2026-12-13.json",
+      "md": "digests/2026-12-13.md"
+    },
     {
       "date": "2026-12-12",
       "item_count": 11,
