@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-14T09:33:25+08:00",
+  "updated_at": "2026-12-15T09:40:00+08:00",
   "digests": [
+    {
+      "date": "2026-12-15",
+      "item_count": 11,
+      "on_focus_count": 10,
+      "top_headline": "Temporary LM loss on the first MoE layer revives 'dead' lower-layer experts; 1.20x compute efficiency by fitted scaling law, up to 180B",
+      "json": "digests/2026-12-15.json",
+      "md": "digests/2026-12-15.md"
+    },
     {
       "date": "2026-12-14",
       "item_count": 10,
