@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-15T09:40:00+08:00",
+  "updated_at": "2026-12-16T09:29:00+08:00",
   "digests": [
+    {
+      "date": "2026-12-16",
+      "item_count": 11,
+      "on_focus_count": 10,
+      "top_headline": "Hybrid LMs let attention do recall so recurrent layers never learn it; tuning 0.2-0.4% of Qwen3.5 params lifts W=256 retrieval 10.4%->99%",
+      "json": "digests/2026-12-16.json",
+      "md": "digests/2026-12-16.md"
+    },
     {
       "date": "2026-12-15",
       "item_count": 11,
