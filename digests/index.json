@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-16T09:29:00+08:00",
+  "updated_at": "2026-12-17T09:36:32+08:00",
   "digests": [
+    {
+      "date": "2026-12-17",
+      "item_count": 10,
+      "on_focus_count": 10,
+      "top_headline": "SoloSpec: a LoRA lets an LLM draft its own tokens in parallel; up to 3.7x faster than AR decoding at batch size 1",
+      "json": "digests/2026-12-17.json",
+      "md": "digests/2026-12-17.md"
+    },
     {
       "date": "2026-12-16",
       "item_count": 11,
