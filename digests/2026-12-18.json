@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-18",
+  "generated_at": "2026-12-18T09:29:43+08:00",
+  "notes": "Friday in Taipei. Papers come from arXiv's Thursday 17 December 2026 batch (announced Wednesday 20:00 ET): cs.LG /new (stored copy retrieved 17 Dec 14:07 UTC; characters 0-500K of ~900K read, cross-lists begin near 400K, replacements not reached) and cs.CL /new (stored copy, 17 Dec 14:24 UTC; characters 0-200K of ~389K read). Friday's batch (announced Thursday 20:00 ET, 09:00 Taipei) was not yet reachable. All paper summaries, figures and author lists rest on the listing abstracts read through a summarizing fetch; no abstract or PDF page was opened, so check figures against the papers. The Hugging Face model card for mistralai/NemoChonk-Flash-422B-A24B-Preview needed approval on the first try (declined/withdrawn) and was then read through its WebSearch result link. No current Hugging Face Daily Papers listing and no usable Hacker News front page turned up through search. IBM's Granite Switch 4.2 8B Preview (17 Dec) is left out: no official launch post or model card was found (the ibm-granite Hugging Face page still lists only Switch 4.1). Thinking Machines' Inkling 2 Mini Base (26.4B, open base model) dates from 11 Dec and is not covered here. Also seen but not included: LoopFlash self-drafting for looped LMs (2612.26350; 2.03-2.51x over LoopSpec), OVERTONE block-diffusion drafter (2612.25785), ReTree training-free tree reuse (2612.26034; +9.3-10.5% speedup over DDTree), Ocyroe learned draft trees (2612.26162; up to 4.19x), Fast Block Diffusion Training via Multi-Mask Context Sharing (2612.26899; no numbers in abstract), Multi-Head Signed-Palette Attention (2612.26243; single author, ~92M params, T4 GPU), Do Loops Count as Reasoning Steps? (2612.25599), Filtered Gumbel Sampling (2612.26706; 1.17x over vLLM sampler at batch 128), TideCache KV caching for diffusion-LM editing (2612.26137), EvoDP decode-rank scheduling (2612.26085), Selective Memory in Linear Attention Layers (2612.25687; no numbers), Which vLLM? baseline sensitivity in multi-LoRA serving (2612.25800), and NVIDIA's Nemotron 3.5 Decision fine-tuning post (off focus).",
+  "items": [
+    {
+      "id": "mistral-5-flash-nano-preview",
+      "kind": "release",
+      "title": "Mistral 5 Flash (NemoChonk-Flash-422B-A24B-Preview) and Mistral 5 Nano",
+      "url": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview",
+      "source": "Hugging Face model card (Mistral AI)",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "Mistral 5 Flash preview: 422B/24B-active MoE, 512 experts top-10, linear-attention hybrid, 1M context, 30T tokens, open weights",
+      "summary": "Mistral released two open-weight preview models built with NVIDIA's Nemotron Coalition, announced 17 Dec: Flash (422B total, 24B active) and Nano (95B total, 7B active; per Mistral's announcement it runs on a single Hopper GPU). The Flash model card describes 92 sublayers, 512 routed experts with top-10 routing plus a shared expert and 'shortcut MoE', a 'GDP linear-attention hybrid' with sparse-MQA FlashMLA kernels, multi-token prediction trained from scratch (used for 3-token speculative decoding at inference), a ~262K-vocabulary tokenizer and a 1M-token context. It was pretrained from scratch on 30T tokens (21T + 9T curriculum at sequence length 8,192) in MXFP8, with Muon (AdamW for the router). Serving needs a Mistral-maintained vLLM fork on 8xH100, 4xH200, 2xB200 or 2xB300. License is a modified MIT license that requires a separate agreement for model-hosting businesses and companies above $1B annual revenue.",
+      "result": "Model card (Artificial Analysis Intelligence Index v5.0.2): Flash 40.4 vs DeepSeek V4.1 Flash 1214 40.6, Amazon Ergo 38.0, GLM-5.3 31.3; Coding Agent Index 43.1 vs DeepSeek 49.0; Terminal-Bench 4.1 44.4 vs DeepSeek 53.0; CritPt v2 Hard 53.5 vs 42.0. Mistral's blog adds that Nano beats Mistral Large 4 on internal monorepo PR tasks while running over 15x faster.",
+      "critique": "Preview checkpoints with almost no architectural specification beyond the card's labels: 'GDP' linear attention, 'shortcut MoE' and the hybrid layer ratio are not explained, and there is no technical report, ablation or efficiency measurement (throughput, KV size at 1M context). Benchmarks are a mix of third-party Artificial Analysis indices and internal Mistral benchmarks; on most agentic coding numbers Flash trails DeepSeek V4.1 Flash. Nano details come from Mistral's announcement, not its own model card, which was not read. 'Open-weight' carries revenue-based commercial restrictions."
+    },
+    {
+      "id": "zero-entropy-speculative-decoding",
+      "kind": "paper",
+      "title": "Zero Entropy Speculative Decoding",
+      "url": "https://arxiv.org/abs/2612.25280",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "Zero Entropy Speculative Decoding fixes the sampler's randomness so drafts target a deterministic rollout; 1.15-1.32x over DFlash-2",
+      "summary": "Speculative decoding under sampling normally loses acceptance because the target's next token is random. ZE fixes the target model's random bits in advance, so the sampled continuation becomes a deterministic function of the prefix, and builds the draft tree conditioned on that fixed randomness while staying exact. A relaxed variant, Monotone Zero Entropy Speculation (MZE), gives up exactness in exchange for a counterfactual guarantee and longer accepted runs.",
+      "result": "On the ten DFlash-2 benchmarks with Muse Glimmer 30B on one H100: ZE reaches 1.15x the decoding throughput of DFlash-2; MZE gives a 1.32x end-to-end speedup over DFlash-2 across 2,111 prompts while staying within 1% of exact decoding accuracy.",
+      "critique": "Single target model on a single GPU, and only one baseline (DFlash-2) is named in the abstract; no comparison with EAGLE-style or tree methods at batch sizes above one. MZE is not distribution-exact, so 'within 1% accuracy' is the only evidence it does not shift outputs; distributional effects (diversity, calibration) are not reported in the abstract. Figures come from the listing abstract only.",
+      "authors": [
+        "Morris Yau",
+        "Chris Re",
+        "Percy Liang"
+      ],
+      "arxiv_id": "2612.25280"
+    },
+    {
+      "id": "dspruce-parallel-block-speculative-decoding",
+      "kind": "paper",
+      "title": "DSpruce: Shortlist-Restricted Serial Correction for Parallel Block Speculative Decoding",
+      "url": "https://arxiv.org/abs/2612.25909",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "DSpruce adds a small recurrent correction head to a parallel block drafter; mean acceptance >12 tokens, up to 11.4x decode speedup",
+      "summary": "Parallel block drafters (DFlash-style) propose many tokens in one pass but each position is predicted independently, so later tokens drift. DSpruce keeps the parallel drafter and adds a small recurrent head that serially corrects only the top-M candidate scores at each position, keeping the cost of the serial pass bounded by the shortlist size.",
+      "result": "Across eight benchmarks on Qwen3-4B, Qwen3-8B and Qwen3.5-4B: mean acceptance length above 12 at block size N=256 (2.0x DFlash, 1.2x MFD). Speedup over autoregressive decoding up to 11.4x in Transformers (1.6x over MFD, 1.8x over DARTree), 7.2x in vLLM (1.6x over DFlash) and 6.5x in SGLang (1.1x over MFD, 1.6x over DFlash).",
+      "critique": "Only 4B-8B targets; whether a 256-token block stays useful for larger or MoE targets is untested. 'Up to' speedups are best cases and likely at batch size 1; throughput under concurrent serving is not reported in the abstract. The gain over MFD in SGLang is small (1.1x). Figures come from the listing abstract only.",
+      "authors": [
+        "Shiyu Nagao",
+        "Akihiro Inokuchi"
+      ],
+      "arxiv_id": "2612.25909"
+    },
+    {
+      "id": "sinkloop-shallow-prefill-kv-reuse",
+      "kind": "paper",
+      "title": "SinkLoop: Aligned Shallow-Prefill KV Reuse for Long-Context Recurrent-Depth Language Models",
+      "url": "https://arxiv.org/abs/2612.26528",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "SinkLoop prefills looped LMs at shallow depth and remaps KV to deeper loops, cutting prefix KV and prefill FLOPs 63-68%",
+      "summary": "Looped (recurrent-depth) LMs store KV per loop iteration, so long prompts cost loops x layers of KV and prefill compute. SinkLoop prefills the context only at shallow loop depth, keeps the first four (attention-sink) positions at full depth, and maps the remaining shallow KV to deeper loops through a learned per-head scale-and-shift, implemented in a Triton kernel.",
+      "result": "On Ouro-1.4B, Ouro-2.6B, Ouro-2.6B-Thinking and Huginn-3.5B: removes 63-68% of prefix KV and prefill FLOPs while matching full-depth LongBench multi-hop F1 within paired 95% intervals; beats naive shallow copying by up to 22.5 points on 8K variable tracking; serves 4x more concurrent 8K requests on one 40 GB GPU.",
+      "critique": "Only small looped models (1.4B-3.5B) and contexts around 8K, far from where KV cost matters most. 'Within 95% intervals' on one LongBench subset is weak evidence of no degradation; other long-context tasks and decode latency are not reported in the abstract. Applies only to looped architectures. Figures come from the listing abstract only.",
+      "authors": [
+        "Zuowei Zhang",
+        "Xiaotian Li",
+        "Siyuan Li",
+        "Te Sun",
+        "Shipeng Luo",
+        "Chenghao Sun",
+        "Hanbo Song"
+      ],
+      "arxiv_id": "2612.26528"
+    },
+    {
+      "id": "trading-loops-for-layers-distillation",
+      "kind": "paper",
+      "title": "Trading Loops for Layers: Distilling Recurrent-Depth Transformers into Feed-Forward Students",
+      "url": "https://arxiv.org/abs/2612.26865",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "Unrolling looped teachers (Ouro, Huginn) into untied feed-forward students beats the teacher at equal layer evaluations by 3-11 points",
+      "summary": "Looped transformers reuse one block many times; this paper asks whether the weight sharing is what helps. It distills looped teachers (Ouro-1.4B, Huginn-3.5B) into feed-forward students whose unrolled layers have untied weights, including a label-free variant, and compares against a looped control with shared adapters.",
+      "result": "Ouro-1.4B students with 24 and 48 layers beat the teacher at equal layer evaluations by 11.1 and 3.3 points; Huginn-3.5B students beat the teacher by 6.7-10.5 points on six multiple-choice tasks; a 12-step student trained without labels matches the 32-step teacher; a shared-adapter looped control trails by 2.9 points at 12 steps.",
+      "critique": "Untied students have many more parameters than the looped teacher, so 'equal layer evaluations' compares equal compute but not equal memory; the abstract does not report parameter counts or serving cost. Evaluation is six multiple-choice tasks only, with no generation or reasoning benchmarks. Figures come from the listing abstract only.",
+      "authors": [
+        "James O' Neill",
+        "Fergal Reid"
+      ],
+      "arxiv_id": "2612.26865"
+    },
+    {
+      "id": "reslorb-nonlinear-low-rank-residual",
+      "kind": "paper",
+      "title": "ResLorB: Residual Connections with Nonlinear Low-rank Branches",
+      "url": "https://arxiv.org/abs/2612.25762",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "ResLorB adds a nonlinear low-rank branch to each transformer block; -0.011 LM loss at 9B DeepSeek-V3-style scale for ~1% params",
+      "summary": "Modifies the residual stream of a transformer by adding a lightweight nonlinear low-rank branch next to the usual attention/FFN residual path in each block, to add expressivity at small parameter cost.",
+      "result": "At 9B scale on DeepSeek-V3-style (MoE) models: LM loss reduced by 0.011 and downstream average improved by 2%, with about 1% extra parameters.",
+      "critique": "A 0.011 loss gain is small and the abstract does not say whether the baseline was given the same 1% extra parameters or compute, nor whether results hold across seeds. Wall-clock overhead of the extra branch is not reported. Only one scale is named. Author list was not fully visible in the listing excerpt, so it is omitted here. Figures come from the listing abstract only.",
+      "arxiv_id": "2612.25762"
+    },
+    {
+      "id": "learned-rotations-pipeline-parallel-grpo",
+      "kind": "paper",
+      "title": "Learned Rotations for Low-Bandwidth Pipeline-Parallel GRPO",
+      "url": "https://arxiv.org/abs/2612.25732",
+      "source": "arXiv",
+      "category": "training",
+      "on_focus": true,
+      "headline": "Learned orthogonal bases compress pipeline-stage traffic 11.46x in GRPO training with 62.4% vs 63.0% MATH-500 uncompressed",
+      "summary": "Pipeline-parallel training over slow links is bottlenecked by sending activations and gradients between stages. The method learns orthogonal rotations so that activations and gradients concentrate in a low-dimensional subspace, then sends only the compressed payload; applied to GRPO reinforcement-learning fine-tuning.",
+      "result": "At 11.46x payload compression, 300-step GRPO runs on Qwen2.5-Math-1.5B reach 62.4% MATH-500 avg@8 vs 63.0% uncompressed and 21.2% when compressing in the original basis; 2.81x speedup under emulated 20 Mbit/s links.",
+      "critique": "One 1.5B model, 300 steps and one benchmark; the bandwidth is emulated, not a real decentralized setup. No comparison with existing activation-compression methods is named in the abstract, only the unrotated basis. Figures come from the listing abstract only.",
+      "authors": [
+        "Paul Janson",
+        "Eugene Belilovsky"
+      ],
+      "arxiv_id": "2612.25732"
+    },
+    {
+      "id": "gptq-calibration-build-nondeterminism",
+      "kind": "paper",
+      "title": "The Calibration Forward Is Part of the Artifact: Build Nondeterminism and Calibration-Execution Sensitivity in Weight-Only LLM Quantization",
+      "url": "https://arxiv.org/abs/2612.26652",
+      "source": "arXiv",
+      "category": "efficiency",
+      "on_focus": true,
+      "headline": "Rebuilding the same GPTQ W4A16 Llama-3.1-8B six times gives 0.20-0.80 on 130K needle retrieval while perplexity moves only 0.012",
+      "summary": "Shows that GPTQ quantization is not reproducible in practice: nondeterminism in the calibration forward pass changes the Hessian statistics and therefore the packed weights, and perplexity hides the resulting differences. The paper studies this sensitivity and proposes a hybrid, RRF-GPTQ.",
+      "result": "GPTQ W4A16 on Llama-3.1-8B-Instruct: six fixed-order rebuilds score 0.20 to 0.80 on 130K single-needle retrieval while 32-document perplexity varies only 3.527-3.539 (BF16 3.409); two builds differ in 221 of 224 packed tensors.",
+      "critique": "One model, one quantizer and one long-context probe; the spread is from only six builds, so its distribution is poorly estimated. No numbers for the proposed RRF-GPTQ were visible in the listing abstract. Single author. Still a useful warning that perplexity-only quantization evaluations can miss long-context failures. Figures come from the listing abstract only.",
+      "authors": [
+        "Chunyang Zhao"
+      ],
+      "arxiv_id": "2612.26652"
+    },
+    {
+      "id": "boolgpt-pure-boolean-language-models",
+      "kind": "paper",
+      "title": "Towards Pretraining and Scaling Pure Boolean Language Models (BoolGPT)",
+      "url": "https://arxiv.org/abs/2612.25444",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "BoolGPT replaces dense layers with learned 4-input Boolean gates and no float trunk weights; pretrained up to 155M gates",
+      "summary": "Replaces the dense linear layers of a GPT-style model with four-input Boolean gates (LUT-4), so the trunk has no trainable floating-point parameters and runs with integer and bitwise operations; the gates are learned during pretraining on FineWeb.",
+      "result": "Pretrained up to 20M tokens and 155M gates; learned gates beat frozen-circuit baselines, training beats standard SGD (and Adam early in training), and peak training memory drops 72.5% to 4.18 GiB at 155M gates.",
+      "critique": "Tiny scale (20M tokens) and no comparison of language-modeling quality against a float or ternary transformer of matched size or compute is named in the abstract; inference speed on real hardware is not reported. Interesting as an extreme-quantization direction, far from practical. Cross-listed to cs.LG from cs.AI; figures come from the listing abstract only.",
+      "authors": [
+        "Huzi Cheng",
+        "Jiachen Zhao"
+      ],
+      "arxiv_id": "2612.25444"
+    },
+    {
+      "id": "ternary-llm-riscv-functional-unit",
+      "kind": "paper",
+      "title": "Exploring Hardware Support for Ternary LLMs in CPUs",
+      "url": "https://arxiv.org/abs/2612.25365",
+      "source": "arXiv",
+      "category": "efficiency",
+      "on_focus": true,
+      "headline": "A custom RISC-V unit for packed ternary dot products gives 10.58x kernel speedup for +1.25% LUTs; 3.24x in llama-cli on a 1B model",
+      "summary": "Adds a custom functional unit to the Rocket RISC-V core that performs single-cycle SIMD dot products directly on packed ternary (BitNet-style) weights, and compares it with running the same kernels on the Saturn vector unit.",
+      "result": "10.58x kernel speedup over a scalar baseline at a 1.25% LUT increase, versus 1.83x-3.34x for three Saturn vector-unit configurations; end-to-end in llama-cli on a 1B model, 3.24x with one thread and 2.70x with four.",
+      "critique": "Evaluated on an FPGA-class in-order core, so absolute speed is far below commodity CPUs; the scalar baseline is weak and there is no comparison with optimized ternary kernels on x86/ARM SIMD (e.g. bitnet.cpp). Only a 1B model. Figures come from the listing abstract only.",
+      "authors": [
+        "David Aledo",
+        "Sergio Martinez-Arribas",
+        "Pablo Prieto",
+        "Pablo Abad",
+        "Valentin Puente"
+      ],
+      "arxiv_id": "2612.25365"
+    },
+    {
+      "id": "online-context-distillation-serving",
+      "kind": "paper",
+      "title": "Online Context Distillation: Learning from a Single Forward Pass",
+      "url": "https://arxiv.org/abs/2612.26372",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "Online context distillation learns an 80 MiB LoRA during serving to replace a ~1 GiB 8K-token KV cache at 81.6% vs 81.9% accuracy",
+      "summary": "Instead of keeping a long document's KV cache resident, the server distills the document into a LoRA adapter from a single forward pass during serving, using a fused kernel, then answers later queries with the adapter instead of the context.",
+      "result": "On Mistral-7B: 81.6% accuracy vs 81.9% with the document in context; adapter about 80 MiB vs about 1 GiB of KV cache for an 8K-token document; after switching, 26.6-46.9% cheaper than serving a statically KV-cached document.",
+      "critique": "One 7B model and one accuracy figure; the task and how much it depends on exact recall are not clear from the abstract. Costs are amortized and only favorable after the switch point. No comparison with KV compression or prefix-caching baselines is named. Single author. Figures come from the listing abstract only.",
+      "authors": [
+        "Jesper Derehag"
+      ],
+      "arxiv_id": "2612.26372"
+    }
+  ]
+}

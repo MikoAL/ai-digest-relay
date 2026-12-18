@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-17T09:36:32+08:00",
+  "updated_at": "2026-12-18T09:29:43+08:00",
   "digests": [
+    {
+      "date": "2026-12-18",
+      "item_count": 11,
+      "on_focus_count": 11,
+      "top_headline": "Mistral 5 Flash preview: 422B/24B-active MoE, 512 experts top-10, linear-attention hybrid, 1M context, 30T tokens, open weights",
+      "json": "digests/2026-12-18.json",
+      "md": "digests/2026-12-18.md"
+    },
     {
       "date": "2026-12-17",
       "item_count": 10,
