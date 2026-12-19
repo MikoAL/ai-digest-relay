@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-18T09:29:43+08:00",
+  "updated_at": "2026-12-19T09:40:00+08:00",
   "digests": [
+    {
+      "date": "2026-12-19",
+      "item_count": 11,
+      "on_focus_count": 11,
+      "top_headline": "Meta's Muse Glimmer 1.5: ~29.6B dense model, 3:1 local/global attention, 1M+ context, NVFP4 and INT4 QAD variants, Apache 2.0",
+      "json": "digests/2026-12-19.json",
+      "md": "digests/2026-12-19.md"
+    },
     {
       "date": "2026-12-18",
       "item_count": 11,
