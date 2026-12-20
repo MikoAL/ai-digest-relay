@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-19T09:40:00+08:00",
+  "updated_at": "2026-12-20T09:40:00+08:00",
   "digests": [
+    {
+      "date": "2026-12-20",
+      "item_count": 10,
+      "on_focus_count": 9,
+      "top_headline": "OpenAI says its models wrote a Kimi-K3 Gated MLA kernel for Etched's chip reaching 97% of roofline in 28 hours",
+      "json": "digests/2026-12-20.json",
+      "md": "digests/2026-12-20.md"
+    },
     {
       "date": "2026-12-19",
       "item_count": 11,
