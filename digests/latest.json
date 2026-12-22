@@ -1,201 +1,251 @@
 {
   "schema_version": 1,
-  "date": "2026-12-21",
-  "generated_at": "2026-12-21T09:31:00+08:00",
-  "notes": "Monday in Taipei. arXiv's Monday batch is announced Sunday 20:00 ET (09:00 Taipei), but the only arXiv listing copies reachable this run were from the Friday 18 December 2026 batch: cs.LG /new (stored copy retrieved 19 Dec 04:33 UTC; characters 0-500K and 800K-900K of ~1.13M read) and cs.CL /new (stored copy, 18 Dec 10:48 UTC; characters 0-100K and 300K-400K of ~461K read). Papers below are leftovers from that batch that earlier digests did not cover. Summaries, figures and author lists rest on the listing abstracts read through a summarizing fetch; no abstract or PDF page was opened, so check figures against the papers. Skipped because a fetch was declined or failed: the arXiv abstract page for 2612.29311 (ReAdam; approval not answered, a secondary paper page was read instead), Prime Intellect's INTELLECT-4 blog post (site error; the Hugging Face model card was read instead), and a weekly open-models roundup (site error). The Hugging Face trending-papers page showed nothing new on focus, and the Hacker News front page (19-20 Dec) had no on-focus technical items. Left out as already covered or off focus: Meta Muse Glimmer 1.5, OpenAI x Etched kernels, AMD's TLX FlashAttention-backward and NexTron articles, Gemini Helium, and NVIDIA's CCCL float-float / FP64-emulation types (17 Dec; aimed at FP64 scientific workloads). Also seen but not included: REINFORCE-K KL-regularized importance sampling for async RL (2612.27713; no numbers in abstract), PreFira historical prescaling for Fira/GaLore (2612.27732; no numbers), Schur-gated function-preserving network expansion (2612.29153; no numbers), Logical Distillation of Transformer Encoders (2612.29214), and replacements Jet-QSparse (2611.01022) and Accordion (2610.32492), both covered earlier.",
+  "date": "2026-12-22",
+  "generated_at": "2026-12-22T09:39:15+08:00",
+  "notes": "Tuesday in Taipei. Papers come from arXiv's Monday 21 December 2026 batch, which earlier digests could not reach: cs.LG /new (stored copy retrieved 21 Dec 15:08 UTC; characters 0-500K of ~975K read, so later new submissions, cross-lists and replacements were not checked) and cs.CL /new (stored copy, 21 Dec 22:57 UTC; characters 0-100K of ~374K read). Today's Tuesday batch (announced 09:00 Taipei) was not reachable. Summaries, figures and author lists rest on listing abstracts read through a summarizing fetch; no abstract or PDF page was opened, so check figures against the papers. Skipped because the fetch approval was not answered: the arXiv abstract page for 2612.30355 (Native Sparse DeltaNet), Mistral's Mistral 5 announcement post and the NemoChonk-Flash Hugging Face model card (Mistral's own release notes were read instead; architecture details come from MarkTechPost coverage). No usable Hacker News front page or Hugging Face daily-papers page turned up through search. Left out as older or already covered: Amazon Ergo (1.1T MoE, 8 Dec), Thinking Machines' Inkling Interaction, Gemini Helium, Muse Glimmer 1.5, NVIDIA Dynamo modularity post. Also seen but not included: Leech-lattice 2-bit quantization of a JEPA world model (2612.29741; 18M params), MINT online monitoring of MoE training internals (2612.29748), FALQON-AMP MXFP8/NVFP4 mixed precision for fused LoRA (2612.30441; up to 2.06x faster than QLoRA), COGENT on-policy self-distillation (2612.30374), DiffAR intra-block AR decoding for diffusion LMs (2612.30417), adaptive beam search for agentic search (2612.30423), NuFormer 2.0 Gated DeltaNet hybrid finance model (2612.30145) and PRIMA SSM/attention hybrids for protein interactions (2612.31051).",
   "items": [
     {
-      "id": "closed-book-thinking",
+      "id": "native-sparse-deltanet",
       "kind": "paper",
-      "title": "Closed-Book Thinking: Cutting the Decoding Cost of Long-Context Reasoning with Notes",
-      "url": "https://arxiv.org/abs/2612.28085",
-      "source": "arXiv",
-      "category": "inference",
-      "on_focus": true,
-      "headline": "Closed-Book Thinking: model notes evidence, then skips the document's KV blocks; 0.17x decode time on Qwen3.6-27B thinking",
-      "summary": "In long-context reasoning every generated token still reads the full document KV cache, even after the needed facts have been found. The method splits evidence gathering from reasoning: the model makes a tool call that records the relevant facts as notes, after which the engine hides the document and skips its KV blocks for all remaining decode steps. The model is taught to put what the answer needs into its notes with self-distilled SFT followed by RL with a KV-read penalty.",
-      "result": "On Qwen3.6-27B and Gemma-4-31B, with and without thinking mode, the closed-book models match or exceed vanilla accuracy while lowering modeled decode time; on Qwen3.6-27B in thinking mode decode time is 0.17x that of vanilla thinking. Under matched cost-aware training, vanilla decoding only shortens replies, while closed-book also cuts per-step cost.",
-      "critique": "Decode time is modeled rather than measured end to end in a serving engine, per the abstract. The only named baseline is vanilla decoding; no comparison to KV eviction or sparse-attention methods (e.g. SnapKV/Quest-style) that also avoid reading the full document. Requires SFT plus RL per model, and failure cases where a later step needs facts missing from the notes are not quantified in the abstract. Benchmarks are not named in the listing abstract.",
-      "authors": [
-        "Pengyu Li",
-        "Zhitao Gao",
-        "Lingling Zhang",
-        "Guotao Liang",
-        "Jackie Zhao",
-        "Chen Zheng",
-        "Jun Liu"
-      ],
-      "arxiv_id": "2612.28085"
-    },
-    {
-      "id": "joint-discrete-diffusion",
-      "kind": "paper",
-      "title": "Joint Discrete Diffusion",
-      "url": "https://www.arxiv.org/abs/2612.29437",
-      "source": "arXiv",
-      "category": "inference",
-      "on_focus": true,
-      "headline": "JoDD: ~100k-param CRF head on frozen diffusion LMs beats native decoding at half the steps, 1.9x throughput",
-      "summary": "Discrete diffusion LMs unmask many tokens per step but sample them independently, so quality collapses at low step counts. JoDD adds a small linear-chain conditional random field head (about 100k parameters) on top of a frozen backbone that models the joint distribution over the masked tokens, with exact full-vocabulary normalization, marginalization and sampling. Two design choices make it tractable: a low-rank, context-dependent parameterization of the pairwise transitions, and a 'reveal-all' training objective that scores all missing tokens at once.",
-      "result": "Across four frozen backbones (iLLaDA, Dream, MDLM, Duo) one head beats native decoding using half the steps, giving 1.9x throughput at matched token entropy. In human text-arena evaluations on iLLaDA it was preferred over a finetuned model that is 1.7x slower and over other joint-decoding approaches. A shared cross-domain head matches finetuned accuracy on math and code about 1.2x faster.",
-      "critique": "Text quality is judged by token entropy and human preference rather than standard downstream benchmarks for the main claim; math/code tasks and scores are not named in the abstract. The linear-chain CRF only models adjacent-token dependencies, so long-range joint structure is not captured. Throughput is relative to native decoding of the same backbone, not to autoregressive models or other few-step samplers at equal quality. Hardware and batch settings for the 1.9x figure are not given.",
-      "authors": [
-        "Andreas Bjerregaard",
-        "Ole Winther"
-      ],
-      "arxiv_id": "2612.29437"
-    },
-    {
-      "id": "intellect-4",
-      "kind": "release",
-      "title": "INTELLECT-4 (Prime Intellect)",
-      "url": "https://huggingface.co/PrimeIntellect/INTELLECT-4",
-      "source": "Hugging Face model card",
-      "category": "training",
-      "on_focus": true,
-      "headline": "Prime Intellect releases INTELLECT-4: 284B-total/13B-active MoE, 1M context, MIT license, MXFP8 weights",
-      "summary": "Open-weight (MIT) MoE with 284B total and 13B active parameters and 1M-token context, post-trained from DeepSeek-V4-Flash-Base with Prime Intellect's prime-rl (asynchronous RL and SFT) and verifiers environments. The card says it is 'natively trained to be a recursive language model (RLM)': it writes Python in a persistent kernel, calls tools from code, compacts its own context to run past the window, and delegates subtasks to sub-agents. The main repo ships MXFP8 weights, with a separate BF16 repo; serving targets vLLM (support on main, expected in 0.37.0) with custom tokenizer, reasoning and tool-call parsers. The Prime Intellect blog post is dated 18 Dec 2026.",
-      "result": "Vendor-reported: overall 54.3%, coding 43.2%, knowledge work 62.0%. Leads on APEX-Agents 1.1 (64.3 vs 56.2 for Inkling 2 Small), HLE-Diamond text-only (68.3 vs 63.9 for DeepSeek-V4-Flash-0731), AutomationBench v1.0.6 (74.5 vs 70.0 for GLM-5.3 Flash) and ProgramBench (16.5 vs 16.0); trails on DeepSWE 1.1 (58.0 vs 72.1 Inkling 2 Small), Terminal-Bench 2.1 (81.0 vs 84.3 GLM-5.3 Flash) and GameDevBench (58.1 vs 60.4).",
-      "critique": "The architecture is inherited from DeepSeek-V4-Flash; the contribution is post-training, and the card gives no compute, data or hyperparameter details (a technical report is linked but was not read). All benchmarks are vendor-run with each model in its own production harness, and the PI-* benchmarks are the authors' own corrected variants, so comparisons are not like-for-like. No independent evaluation yet; the blog post could not be retrieved in this run.",
-      "authors": [
-        "Prime Intellect"
-      ]
-    },
-    {
-      "id": "evidrl",
-      "kind": "paper",
-      "title": "EVidRL: Efficient Long-Video Reinforcement Learning through Cross-Stage Execution Orchestration",
-      "url": "https://www.arxiv.org/abs/2612.29397",
-      "source": "arXiv",
-      "category": "training",
-      "on_focus": true,
-      "headline": "EVidRL reuses shared visual prefixes across GRPO rollout and training; 2.94x/2.90x end-to-end over verl 0.9.1 at 305B scale",
-      "summary": "In group-based RL (GRPO) for long-video VLMs, all trajectories in a group share the same long visual prompt, and that work is recomputed across rollout, training and inference replicas. EVidRL reuses it across stages with three techniques: distributed shared-prefix training adapted to compressed attention under context parallelism; reuse of visual encoder features between the rollout and training engines; and prompt-affinity routing so replicas hit cached visual features and prefix KV.",
-      "result": "On a 305B-scale DeepSeek-V4-Flash-Vision model, end-to-end speedups of 2.94x and 2.90x over a verl 0.9.1 baseline in two experimental configurations.",
-      "critique": "Only one baseline (verl 0.9.1) and one model; no ablation of the three techniques' individual contributions in the abstract. Gains depend on long shared visual prefixes and group sampling, so they will be smaller for short-context or non-GRPO workloads. Hardware, cluster size and whether training curves/accuracy are unchanged are not stated in the abstract.",
-      "authors": [
-        "Fanzhe Yan",
-        "An Wang",
-        "Hankun Dai",
-        "Ming Hu",
-        "Jiaqi Yu",
-        "Xuanyu Zheng",
-        "Kaiyu Jiang",
-        "Bin Wen",
-        "Lin Wang",
-        "Chengru Song"
-      ],
-      "arxiv_id": "2612.29397"
-    },
-    {
-      "id": "nvidia-dynamo-1-8-sidecar",
-      "kind": "release",
-      "title": "Run Any Inference Engine in Its Own Container with a More Modular Dynamo",
-      "url": "https://developer.nvidia.com/blog/run-any-inference-engine-in-its-own-container-with-a-more-modular-dynamo/",
-      "source": "NVIDIA Technical Blog",
-      "category": "inference",
-      "on_focus": true,
-      "headline": "NVIDIA Dynamo 1.8.0 adds a Rust sidecar that runs vLLM, SGLang or TensorRT-LLM unmodified in its own container",
-      "summary": "Dynamo 1.8.0 adds a sidecar deployment mode next to the existing in-process Python backend. The inference engine runs unmodified in its own container; a Rust sidecar in the same Kubernetes pod registers it with Dynamo Discovery and forwards requests over the engine's gRPC API (vllm-proto for vLLM, sglang-api-types for SGLang, the 'OpenEngine' API for TensorRT-LLM). Goals: take the Python GIL off the request path, decouple engine upgrades from Dynamo releases, and separate logs and health checks for worker and engine. Published 18 Dec 2026.",
-      "result": "NVIDIA reports about 20% more tokens than the in-process backend at high concurrency on an AgentX benchmark on GB200 NVL72 (the figure caption shows ~820K vs ~700K tokens/s per chip, closer to 17%), and about 2 ms of added work on a 200K-token request (~0.1% of a 2 s TTFT).",
-      "critique": "Vendor benchmarks only, without repetitions or variance. The stated 20% gain does not match the ~17% implied by the figure caption, and a claimed 'more than 10x' peak-throughput gain on a GPU-free mock engine has no numbers in the text. Baseline hardware and model details for the comparison are not given, and multimodal, decision and embedding endpoints are still in progress."
-    },
-    {
-      "id": "readam",
-      "kind": "paper",
-      "title": "ReAdam: Reformulating Adam for Low-bit Quantization",
-      "url": "https://arxiv.org/abs/2612.29311",
-      "source": "arXiv",
-      "category": "training",
-      "on_focus": true,
-      "headline": "ReAdam reparameterizes Adam's state into a scale plus normalized update so it quantizes easily; 5.3% less optimizer memory",
-      "summary": "Low-bit optimizers usually quantize Adam's first and second moments directly, but the raw moments are unbounded and outlier-prone, which forces complex, memory-hungry quantization schemes. ReAdam reparameterizes the optimizer state into a gradient scale (the square root of the second moment works best) and a normalized quantity matching Adam's effective update. It is an exact reformulation of Adam in full precision, but the normalized state is bounded and much easier to compress.",
-      "result": "Performance on par with existing low-bit optimizers across text, speech and vision benchmarks, with 5.3% (relative) lower optimizer-state memory.",
-      "critique": "The memory saving over existing low-bit optimizers is small (5.3% relative), and the abstract names neither the baselines (e.g. 8-bit Adam, 4-bit optimizers) nor model scales. No throughput/step-time numbers. Read via the arXiv listing and a secondary paper page; the arXiv abstract page itself was not opened in this run.",
-      "authors": [
-        "Darshan Prabhu",
-        "Dan Jurafsky",
-        "Preethi Jyothi"
-      ],
-      "arxiv_id": "2612.29311"
-    },
-    {
-      "id": "moe-routing-flexibility",
-      "kind": "paper",
-      "title": "How Flexible Is Mixture-of-Experts Routing? Feasibility, Complexity, and Empirical Limits",
-      "url": "https://www.arxiv.org/abs/2612.28906",
+      "title": "Native Sparse DeltaNet: Scaling Recurrent State via Hardware-Aligned Paging",
+      "url": "https://arxiv.org/abs/2612.30355",
       "source": "arXiv",
       "category": "architecture",
       "on_focus": true,
-      "headline": "On OLMoE-1B-7B, keeping output within tolerance leaves ~6.5-7.1 of 8 routed experts mandatory, limiting routing slack",
-      "summary": "Asks how much freedom inference-time systems really have to change MoE expert assignments (for load balancing, caching or offloading) without changing model outputs beyond a total-variation tolerance. Studies feasibility and complexity of choosing substitute experts, comparing per-layer filters with jointly verified multi-layer schedules, using 7.42 million offline evaluations on frozen OLMoE-1B-7B.",
-      "result": "A naive single-layer TV filter violates the four-layer tolerance on 17.71% of replayed chains, versus 0.00% for jointly verified schedules (same-cohort, in-sample replay). A single-target probability filter violates the full-vocabulary TV tolerance 80.21% of the time. Enforcing the tolerance jointly leaves about 6.5-7.1 of the 8 active experts mandatory with 32-candidate pools, and an idealized simulator shows little load-balancing relief.",
-      "critique": "Single small model (OLMoE-1B-7B) and a single author; whether larger, more fine-grained MoEs (e.g. DeepSeek-style with many small experts) have more slack is untested. The 0.00% figure is in-sample replay only. The paper explicitly makes no production-speedup claim, so the practical impact on serving systems is inferred, not measured.",
+      "headline": "Native Sparse DeltaNet pages a DeltaNet recurrent state into 4 KiB matrix pages; 1.3B model lifts 64K RULER from 20.9% to 53.0%",
+      "summary": "Linear-attention/delta-rule models have a fixed-size recurrent state that limits recall at long context. The paper makes the recurrent memory sparse: the state is organized into 4 KiB matrix pages aligned to hardware, and each token reads and writes only a subset of pages, so state capacity grows without raising per-token compute. It adds a paged block-sparse WY training kernel and a decoding mode where session state lives in host memory.",
+      "result": "At 64K context, a 1.3B model raises mean RULER accuracy from 20.9% to 53.0% versus a 3:1 KDA + full-GQA hybrid, and PG19 perplexity drops from 44.99 to 40.52. Paging speeds block-sparse WY training 5.9x; host-resident session decoding cuts GPU memory by up to 85% while keeping over 96% of GPU throughput.",
+      "critique": "Only 1.3B scale is reported in the abstract; whether page sparsity holds up at multi-billion scale and against a full-attention model of equal compute is unknown. The baseline is a single hybrid configuration, and the abstract gives no compute budget or ablation of page size and sparsity level. Read from the listing only; the abstract page could not be opened.",
       "authors": [
-        "Imad Buljic"
+        "Lele Yang",
+        "Muxi Diao",
+        "Zhonghao Yan",
+        "Jiankang Chen",
+        "Bin Wen",
+        "Tingting Gao",
+        "Wentao Zhang",
+        "Kongming Liang",
+        "Zhanyu Ma",
+        "Weiran Xu"
       ],
-      "arxiv_id": "2612.28906"
+      "arxiv_id": "2612.30355"
     },
     {
-      "id": "key-quant-rope-harmonics",
-      "kind": "paper",
-      "title": "Predictable Output Harmonics When Key Quantization Breaks RoPE Shift Invariance",
-      "url": "https://arxiv.org/abs/2612.27635",
-      "source": "arXiv",
-      "category": "efficiency",
+      "id": "mistral-5-flash-nano-preview",
+      "kind": "release",
+      "title": "Mistral 5 Nano and Flash public preview (open weights)",
+      "url": "https://docs.mistral.ai/resources/release-notes/2026-12-17-mistral-5-nano-and-flash-public-preview",
+      "source": "Mistral AI release notes",
+      "category": "architecture",
       "on_focus": true,
-      "headline": "Key quantization breaks RoPE shift invariance, producing logit harmonics predicted by quantizer symmetry, not bit width",
-      "summary": "RoPE makes attention invariant to global position shifts in exact arithmetic. This paper shows that KV-cache key quantization breaks that invariance in a structured way, producing harmonics in the logits, and derives spectral selection rules that depend on the quantizer's symmetry rather than its bit width, predicting harmonic migration, phase evolution and selective cancellation. It also proves that changing the quantization coordinate frame restores position-shift invariance at the same cache storage cost.",
-      "result": "Tested on eight LMs from four families (0.6B-7B) over four input domains. In exploratory six-model runs the first two harmonics followed both predicted migration directions in all 48 conditions, and predictions agreed on 97.9% (282/288) across the first six harmonic orders.",
-      "critique": "Single author; the abstract itself says these results come from stage summaries whose raw curves are still being audited. Models are small (up to 7B) and not named in the abstract. The link to downstream accuracy is not quantified: the paper separates positional stability from prediction fidelity, so it is unclear how much the harmonics hurt real tasks or how the proposed frame change compares with existing KV quantizers (e.g. KIVI, rotation-based schemes).",
-      "authors": [
-        "Zhenyu Feng"
-      ],
-      "arxiv_id": "2612.27635"
+      "headline": "Mistral 5 Nano (95B, 6.7B active) and Flash (422B, 24.1B active) MoE open-weight previews, 1M context, co-pretrained with NVIDIA",
+      "summary": "Mistral's release notes (17 Dec) list two open-weight MoE models: Nano with 95B total / 6.7B active parameters and Flash with 422B / 24.1B, both text+image input, 1M-token context and up to 256K output, jointly pretrained with NVIDIA through the Nemotron Coalition and post-trained by Mistral. Architecture details are not on the release-notes page; according to MarkTechPost coverage, both use 512 routed experts with top-10 routing plus one shared expert, a 'shortcut MoE' with a gated-delta linear-attention hybrid and multi-token prediction trained from scratch, and Flash was trained on 30T tokens with Muon in MXFP8. Not covered in the previous three digests.",
+      "result": "Per MarkTechPost citing Artificial Analysis: Intelligence Index 40 (Flash) and 36 (Nano) vs. 41 for DeepSeek V4.1 Flash; Coding Agent Index 43 / 31 vs. 49 for DeepSeek; Terminal-Bench 4.1 44.4 for Flash vs. 53.0 for DeepSeek. Per the same coverage, Nano runs on one H100/H200 with MXFP4 weights.",
+      "critique": "All architecture, training and benchmark details rest on secondary coverage; Mistral's announcement and the Hugging Face model card could not be opened. These are previews, and the coverage notes Flash uses many tokens per coding task and trails DeepSeek V4.1 Flash on agentic coding. No paper or ablation of the linear-attention hybrid has been published. The license restricts model-as-a-service providers and large companies, per the coverage."
     },
     {
-      "id": "minervae",
+      "id": "mappedattention-virtual-pages",
       "kind": "paper",
-      "title": "MinervaE: Training an Open-Source Multilingual MoE with Two Pivot Languages",
-      "url": "https://arxiv.org/abs/2612.27322",
-      "source": "arXiv",
-      "category": "training",
-      "on_focus": true,
-      "headline": "MinervaE: open 20B-total/3B-active MoE pretrained on ~8.3T tokens in 24 European languages, with data and checkpoints",
-      "summary": "Fully open multilingual MoE (20B total, 3B active per token) pretrained on about 8.3T tokens across 24 European languages, with English and Italian as pivot languages. Uses a bi-pivot tokenizer tuned for Italian morphology and token efficiency, and a three-stage pretraining schedule that progressively raises data quality. Training data, intermediate checkpoints and documentation are released.",
-      "result": "The abstract reports strong general performance and leading results on Italian linguistic and cultural benchmarks, but gives no specific scores, benchmarks or baseline models.",
-      "critique": "No numbers in the abstract, so the claims cannot be checked from it. No stated ablations of the bi-pivot tokenizer or the staged schedule, and MoE design choices (expert count, routing) are not described in the abstract. Value for an efficiency reader is mainly as an open, reproducible MoE training run with released data and checkpoints.",
-      "authors": [
-        "Luca Moroni",
-        "Raffaele Pisano",
-        "Bruno Francesco Nocera",
-        "Luca Gioffré",
-        "Marina Iuliana Aur",
-        "Elena Marafatto",
-        "Alberte Fernández-Castro",
-        "Francesco Ortame",
-        "Roberto Navigli"
-      ],
-      "arxiv_id": "2612.27322"
-    },
-    {
-      "id": "diffcontext",
-      "kind": "paper",
-      "title": "DiffContext: Learning Adaptive Budgets for Risk-Controlled Context Compression",
-      "url": "https://arxiv.org/abs/2612.28907",
+      "title": "MappedAttention: Grouping Similar Keys into Virtual Pages for Sparse Attention",
+      "url": "https://arxiv.org/abs/2612.30315",
       "source": "arXiv",
       "category": "inference",
       "on_focus": true,
-      "headline": "DiffContext picks a per-input context-compression budget with a harm-rate guarantee; 12.14% vs 3.61% token savings",
-      "summary": "Prompt/context compression usually uses one fixed budget for all inputs. DiffContext learns a controller that chooses a compression budget per input while the compressor and task model stay frozen. 'Harm' is a drop in task utility beyond a tolerance relative to full-context inference; offline task feedback estimates harm and token cost per budget, candidate policies are tested in a fixed order on held-out calibration data, and it falls back to full context if none passes. With i.i.d. calibration data this gives a finite-sample guarantee on the population harm rate; deployment needs at most one compressor call and one task-model call per input.",
-      "result": "Across 12 configurations (three datasets, five compressors), mean task-model token savings are 12.14% for DiffContext versus 3.61% for certified fixed budgets, both under the same 10% harm-rate limit.",
-      "critique": "Absolute savings are modest (about 12% of tokens) and the only baseline is certified fixed budgets; datasets, compressors and task models are not named in the abstract. The guarantee assumes calibration data drawn i.i.d. from deployment traffic, which rarely holds under distribution shift. Compressor latency is not netted against the token savings.",
+      "headline": "MappedAttention groups similar KV blocks into virtual pages, making the sparse-attention router 7.88x faster at 1M tokens",
+      "summary": "Natively sparse attention routes each query to the top-scoring KV pages, but the router scan over all pages becomes costly at million-token contexts. MappedAttention is training-free: it groups similar key blocks into larger virtual pages by key similarity and positional adjacency, without moving the KV cache, so the router scans fewer candidates. It also stores page keys for routing in split-plane NVFP4.",
+      "result": "At 1M tokens the router runs 7.88x faster and the full decode step 1.39x faster than the original router; NVFP4 page keys cut router key reads 12.64x. Qwen4 averages 77.6% over five reasoning, long-code and retrieval tasks vs. 76.3% with the original router and 75.8% with enlarged contiguous pages. Reported to transfer to DeepSeek-V4-Flash and GLM-5.3-Flash without calibration.",
+      "critique": "End-to-end decode gain (1.39x) is much smaller than the router speedup, so the benefit depends on how router-bound a deployment is. Five tasks is a narrow accuracy check, and the abstract gives no numbers for the transferred models. Read from the listing only.",
       "authors": [
-        "Yixiang Tang",
-        "Qi Hao",
-        "Pengyang Wang"
+        "Xiangzhong Ye",
+        "Qiuzhen Lin",
+        "Xiangtao Li",
+        "Ka-Chun Wong"
       ],
-      "arxiv_id": "2612.28907"
+      "arxiv_id": "2612.30315"
+    },
+    {
+      "id": "embedkv-transform-coding",
+      "kind": "paper",
+      "title": "EmbedKV: Scalable KV Cache Compression via Embedded Transform Coding",
+      "url": "https://arxiv.org/abs/2612.30841",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "EmbedKV codes a KV cache once into an embedded bitstream; matches BF16 on LongBench from 0.5 bits per element",
+      "summary": "KV caches shipped between nodes (prefix caching, disaggregated serving) need different compression rates for different links. EmbedKV applies a Karhunen-Loeve transform and entropy-codes bit planes, producing an embedded stream: the cache is encoded once and any prefix of the stream decodes to a lower-rate cache, so one encoding serves many bandwidths.",
+      "result": "Matches BF16 on LongBench from 0.5 bits per element (32x) and keeps 95% of the score at 0.13-0.24 bpe (67-123x). At 0.25 bpe it scores 57.5 and 60.9 vs. KVTC's 57.9 and 60.3 at about twice the rate. For a 31.5K-token context over a 10 Gbit/s link, time to first token is 0.09 s vs. 0.96 s for recomputation.",
+      "critique": "Evaluation in the abstract is LongBench only, with KVTC as the named codec baseline; models and decode-side codec latency on GPU are not stated. The TTFT comparison assumes a 10 Gbit/s link, where transfer dominates; on faster interconnects recomputation is cheaper. Read from the listing only.",
+      "authors": [
+        "Xiaobo Zhao",
+        "Peng Yuan Zhou",
+        "Daniel E. Lucani"
+      ],
+      "arxiv_id": "2612.30841"
+    },
+    {
+      "id": "batched-transformers-scaling",
+      "kind": "paper",
+      "title": "Easy Scaling with Batched Transformers",
+      "url": "https://arxiv.org/abs/2612.31170",
+      "source": "arXiv",
+      "category": "scaling",
+      "on_focus": true,
+      "headline": "Batched transformers run narrow lanes with separate weights and mixed residuals; a 2-lane slice forecasts a 4.5B run's loss within 1.3 mnats",
+      "summary": "Proposes an architecture of several narrow transformer 'lanes' with separate weights whose residual streams are mixed, and treats lane count as a second scaling axis. Because lanes are structurally identical, a cheap low-lane slice of a large model can be trained to forecast the large model's final loss, giving a scaling-law shortcut.",
+      "result": "A two-lane slice forecasts the final loss of a 4.5B-parameter run within 1.3 milli-nats using 2.4% of the target's training compute. 16-lane models match or beat dense baselines from 76M to 4.5B parameters.",
+      "critique": "'Match or beat' dense baselines is stated without per-size margins or downstream benchmarks in the abstract. Forecast accuracy is shown for one target size; how it holds across data mixes and hyperparameters is not stated. Inference cost and kernel efficiency of the lane structure versus a dense model are not given. Read from the listing only.",
+      "authors": [
+        "Yuhang Zhou",
+        "Jianyu Wang",
+        "Xiangjun Fan",
+        "Chong Wang"
+      ],
+      "arxiv_id": "2612.31170"
+    },
+    {
+      "id": "bf16-recurrent-state-stalls",
+      "kind": "paper",
+      "title": "Cannot Forget, Cannot Stop: Rounding to Nearest Stalls the Recurrent State of Hybrid Reasoning Models",
+      "url": "https://arxiv.org/abs/2612.29580",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "bf16 round-to-nearest recurrent state costs hybrid reasoning models up to 20 accuracy points; stochastic rounding matches fp32",
+      "summary": "Hybrid attention/recurrent reasoning models are commonly served with the recurrent state in bf16. The authors show round-to-nearest drops state updates smaller than half an ulp, so the state stops forgetting and models fail to terminate, hitting the token limit more often than with fp32 state. They test bf16 with stochastic rounding as a fix.",
+      "result": "Across ten reasoning models at up to 32K tokens, accuracy drops by up to 9.2 points under vLLM's bf16 default and up to 20 points when bf16 is selected manually, versus fp32 state. bf16 with stochastic rounding matches fp32.",
+      "critique": "A practical serving finding rather than a new method; the abstract does not say which models are worst hit or the cost of stochastic rounding in production kernels. Effects beyond 32K tokens are not reported. Read from the listing only.",
+      "authors": [
+        "Yingzhe Qin",
+        "Ming Shao"
+      ],
+      "arxiv_id": "2612.29580"
+    },
+    {
+      "id": "triad-ar-diffusion",
+      "kind": "paper",
+      "title": "TriAD: A Tri-Mode Autoregressive-Diffusion Language Model",
+      "url": "https://arxiv.org/abs/2612.29567",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "TriAD adds switchable low-rank adapters to a frozen AR model for diffusion drafting; 5.47x mean decode speedup on Qwen3-8B",
+      "summary": "Adds switchable low-rank adapters to a frozen autoregressive backbone so one model supports three modes: plain AR generation, standalone diffusion generation, and self-speculative decoding in which the diffusion mode drafts blocks and the unmodified AR model verifies them, preserving AR output quality.",
+      "result": "On Qwen3-8B, standalone diffusion averages 70.7 across eight benchmarks vs. 69.9 for Nemotron-Labs-Diffusion. Self-speculative decoding gives a mean 5.47x speedup over greedy AR at batch size 1 on an H200 across seven benchmarks; EAGLE-3 and DFlash are also compared.",
+      "critique": "Speedups are at batch size 1, where speculative decoding helps most; throughput at serving batch sizes is not stated. The abstract does not give the EAGLE-3 and DFlash numbers, so the margin over them is unclear. Read from the listing only.",
+      "authors": [
+        "Yong Liu",
+        "Yeonjoon Jung",
+        "Xiaoyou Wu",
+        "Yuxuan Lou",
+        "Scott Hoang",
+        "Ajay Jaiswal",
+        "Faith Ilhan",
+        "Han-byul Kim",
+        "Lauren Hannah",
+        "Richa Dixit",
+        "Minsik Cho",
+        "Cho-Jui Hsieh",
+        "Yingyan Celine Lin"
+      ],
+      "arxiv_id": "2612.29567"
+    },
+    {
+      "id": "shlora-moe-shared-adapters",
+      "kind": "paper",
+      "title": "How Many Adapters Does a Mixture-of-Experts Model Need? Shared Expert Adapters for Efficient Tuning and Multi-Tenant Serving",
+      "url": "https://arxiv.org/abs/2612.29764",
+      "source": "arXiv",
+      "category": "efficiency",
+      "on_focus": true,
+      "headline": "ShLoRA shares one LoRA adapter per expert-parallel device in MoE models: 16-32x fewer adapter params, up to 5.5x decode throughput",
+      "summary": "Per-expert LoRA on MoE models multiplies adapter parameters by the expert count and makes multi-tenant serving expensive. ShLoRA shares a single adapter across all experts resident on each expert-parallel device, and ships a serving kernel for computing these adapters.",
+      "result": "Matches or beats per-expert LoRA with 16-32x fewer expert-adapter parameters. The serving kernel computes adapters 3-14x faster than vLLM's MoE-LoRA operator, and ShLoRA reaches up to 5.5x higher decode throughput.",
+      "critique": "Tying adapter sharing to the expert-parallel layout means the adapter depends on the deployment topology; the abstract does not say how it transfers across EP degrees. Models, tasks and the baseline for the 5.5x throughput figure are not named in the abstract. Read from the listing only.",
+      "authors": [
+        "Ziyue Liu",
+        "Rui Lin",
+        "Xiaowen Lin",
+        "Haonan Wang",
+        "Ning Zhou",
+        "An Xu"
+      ],
+      "arxiv_id": "2612.29764"
+    },
+    {
+      "id": "damg-model-growth",
+      "kind": "paper",
+      "title": "DAMG: Difficulty-Aware Model Growth for Efficient Large Language Model Pre-Training",
+      "url": "https://arxiv.org/abs/2612.30244",
+      "source": "arXiv",
+      "category": "training",
+      "on_focus": true,
+      "headline": "DAMG grows LLMs in depth and width with difficulty-aware data scheduling, reaching target loss with 42.5% fewer training FLOPs",
+      "summary": "Model growth starts pretraining with a small network and expands it. DAMG combines depth and width growth with a data schedule that orders training data by difficulty, so the small early model sees easier data and the grown model harder data.",
+      "result": "Reaches the target validation loss with 42.5% fewer cumulative training FLOPs than training from scratch, and improves the average downstream score by 4.93% across 10 benchmarks over the compared growth methods.",
+      "critique": "Model scale, token count and which growth methods were compared are not stated in the abstract. Savings against from-scratch training at a fixed target loss can shrink at larger scale; whether the 4.93% is relative or absolute is unclear. Read from the listing only.",
+      "authors": [
+        "Renxing Chen",
+        "Hongjian Fang",
+        "Meng Li",
+        "Han Zhu",
+        "Qinghao Hu",
+        "Xing Lan",
+        "Peisong Wang"
+      ],
+      "arxiv_id": "2612.30244"
+    },
+    {
+      "id": "stacking-inference-optimizations",
+      "kind": "paper",
+      "title": "Stacking LLM Inference Optimizations: When Individual Speedups Fail to Combine",
+      "url": "https://arxiv.org/abs/2612.29477",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "Enabling every inference optimization that helps alone can halve decode speed; best of 32 combinations is 2.04x faster on Qwen2.5-7B",
+      "summary": "Measures all 32 combinations of prompt-lookup speculation, SnapKV eviction, windowed attention, int4 weights and batch size across three Qwen2.5 sizes, to test whether individually helpful optimizations compose. Proposes backward elimination to find the fastest combination with few measurements.",
+      "result": "On the 7B model in a CUDA-graph decode loop, the best combination decodes 2.04x faster than naively enabling everything that helps alone; verifying three speculative positions instead of nine narrows the gap to 1.20x. The conditional slowdown appears in 11 of 13 Qwen settings in vLLM. Backward elimination finds the fastest combination in every context using 10-15 of 32 measurements.",
+      "critique": "Limited to Qwen2.5 models and five specific techniques; modern methods such as EAGLE-style drafters or FP8/FP4 kernels are not covered. Under a 0.02 quality tolerance, only 12 of 18 quality-filtered choices met the constraint on held-out items, so quality-aware selection is not solved. Read from the listing only.",
+      "authors": [
+        "Arif Billah",
+        "Jarin Anan Jasia"
+      ],
+      "arxiv_id": "2612.29477"
+    },
+    {
+      "id": "baton-hybrid-cache-reuse",
+      "kind": "paper",
+      "title": "Baton: Cross-Model Cache Reuse for Hybrid Language Models",
+      "url": "https://arxiv.org/abs/2612.30710",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "Baton translates prefix caches, including recurrent state, between hybrid LMs of different depths without gradient training",
+      "summary": "Prefix caches cannot normally be reused across different models. Baton maps the prefix cache of one hybrid attention/recurrent model, including its recurrent state, into another model of different depth, initializing a bilinear state map from token-level correspondences and fitting it on unlabeled text without gradient descent.",
+      "result": "Retains 70-96% of the native prefix benefit in next-token loss across four Qwen3.5 model directions; the handoff costs 9-29% of the target's prefill time at 128K tokens on an H200.",
+      "critique": "Evaluated by next-token loss rather than downstream task accuracy, within one model family (Qwen3.5). Losing up to 30% of the prefix benefit may matter for retrieval-heavy tasks. Read from the listing only.",
+      "authors": [
+        "Wenqi Zeng",
+        "YuAng Chen"
+      ],
+      "arxiv_id": "2612.30710"
+    },
+    {
+      "id": "flashattention-bwd-noc-grid",
+      "kind": "paper",
+      "title": "FlashAttention Backward Pass on a NoC-Connected Core Grid",
+      "url": "https://arxiv.org/abs/2612.30497",
+      "source": "arXiv",
+      "category": "efficiency",
+      "on_focus": true,
+      "headline": "Causal FlashAttention-2 backward on Tenstorrent Blackhole keeps K/V on-core and passes Q blocks over the NoC, avoiding atomics",
+      "summary": "Maps the causal FlashAttention-2 backward pass onto a rectangular grid of network-on-chip-connected cores: key/value blocks and their gradients stay resident in local memory while query blocks are passed between neighboring cores, avoiding atomic accumulation and balancing causal work across cores. The same kernel supports a ring-attention backward pass for context-parallel training.",
+      "result": "The Tenstorrent Blackhole implementation is compute-bound and runs in as little as half the bandwidth-based minimum time of FA-2 implementations that communicate through main memory; measured data movement can be as low as one-sixth of that bound.",
+      "critique": "Single-author work on one accelerator; the comparison is against a theoretical bandwidth bound rather than a measured GPU or vendor kernel, and achieved TFLOPs or utilization is not given in the abstract. Read from the listing only.",
+      "authors": [
+        "Bazyli Klockiewicz"
+      ],
+      "arxiv_id": "2612.30497"
     }
   ]
 }
