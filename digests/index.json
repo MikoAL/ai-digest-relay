@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T09:39:15+08:00",
+  "updated_at": "2026-12-23T09:34:12+08:00",
   "digests": [
+    {
+      "date": "2026-12-23",
+      "item_count": 11,
+      "on_focus_count": 11,
+      "top_headline": "FolioKV reuses prefixes in sparse-attention serving only when KV and indexer state are both present; 44% lower cold 1M-token TTFT on GLM-5.3",
+      "json": "digests/2026-12-23.json",
+      "md": "digests/2026-12-23.md"
+    },
     {
       "date": "2026-12-22",
       "item_count": 12,

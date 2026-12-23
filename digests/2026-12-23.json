@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-23",
+  "generated_at": "2026-12-23T09:34:12+08:00",
+  "notes": "Wednesday in Taipei. Papers come from arXiv's Tuesday 22 December 2026 batch, which earlier digests did not cover: cs.LG /new (stored copy retrieved 22 Dec 11:52 UTC; characters 0-600K of ~1.71M read, so later new submissions, cross-lists and replacements were not checked) and cs.CL /new (stored copy, 22 Dec 10:54 UTC; characters 0-100K of ~978K read). Today's Wednesday batch (announced 09:00 Taipei) was not reachable. Summaries, figures and author lists rest on listing abstracts read through a summarizing fetch; no abstract or PDF page was opened, so check figures against the papers. Skipped because the fetch approval was not answered: the arXiv abstract pages for 2612.34721 (FolioKV), 2612.35519 (OmegaLoop) and 2612.33266 (SSP), and Liquid AI's Hugging Face blog post on LFM3-DFlash2 (Liquid AI's own blog post was read instead). No usable Hacker News front page or Hugging Face daily-papers page turned up through search. Left out as older, already covered or off focus: DeepSeek-V4.1-Flash-1214 (open weights, announced 14 Dec; SCMP coverage on 21 Dec says DeepSeek's Chinese announcement describes joint training on Nvidia GPUs and Huawei Ascend 950DT, which DeepSeek's English release note does not state), the INTELLECT-4 technical report (2612.35428; model card covered 21 Dec), Anthropic Opus/Sonnet 5.6, OpenAI GPT-Ada/Voyager, AWS EFAv5, AMD EPYC 9006, and UC Berkeley BAIR's 'population serving' post. Also seen but not included: OmegaLoop looped MoE LLM (2612.35519; 4.8B total / 0.46B active, no numbers in listing), TreeChunk chunked prefix-tree backprop (2612.35191; 7.76-9.19x over dense packing), RSI-Kernel automated kernel optimization (2612.33075; 1.53x on a Kimi Delta Attention operator), SurroKV non-prefix KV reuse (2612.32638), Hyperparameter transfer for Muon under CompleteP (2612.32809), Angle-Scheduled Muon (2612.34357), Mix Merge across data mixtures on a 124B MoE (2612.34421), and SCOUT on-policy sparsity (2612.33368).",
+  "items": [
+    {
+      "id": "foliokv-sparse-attention-prefix-reuse",
+      "kind": "paper",
+      "title": "FolioKV: State-Complete Prefix Reuse for Disaggregated Sparse-Attention Serving",
+      "url": "https://arxiv.org/abs/2612.34721",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "FolioKV reuses prefixes in sparse-attention serving only when KV and indexer state are both present; 44% lower cold 1M-token TTFT on GLM-5.3",
+      "summary": "Sparse-attention models (here GLM-5.3) keep a selection indexer alongside the main KV cache. A server can hold a session's KV history yet still be unable to reuse it if the indexer state that chooses which tokens are attended has been evicted, forcing recomputation. FolioKV is a prefill-decode disaggregated serving system that treats a prefix as reusable only when every required state group (main KV plus indexer state) is present, and manages those groups together under a device-KV budget.",
+      "result": "Against a tuned vLLM/HiSparse baseline on GLM-5.3 across two 8xH20 nodes: 44.1-44.6% lower cold 1M-token TTFT, 75.3-75.4% lower four-session wall time, and 21.7% lower makespan for eleven 512K-token requests at a 20 GiB device-KV budget (where the baseline refuses the eleventh request). At 24-28 GiB the gap shrinks to 5.1-5.4%, and one 256K completion run is 13.0% slower.",
+      "critique": "Single-author systems paper evaluated on one model and one cluster configuration; the headline gains appear at a tight memory budget and mostly vanish at larger ones, and there is a crossover where it is slower at shorter contexts. Quality is checked by an equivalence screen rather than full benchmark scores. Read from the listing abstract only; the abstract page fetch was not approved.",
+      "authors": [
+        "Chunyang Zhao"
+      ],
+      "arxiv_id": "2612.34721"
+    },
+    {
+      "id": "staver-probabilistic-moe-routing",
+      "kind": "paper",
+      "title": "StaVER: A Probabilistic Formulation for Stable Routing in Mixture-of-Experts",
+      "url": "https://arxiv.org/abs/2612.31670",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "StaVER treats MoE routing as variational inference over latent expert assignments; up to +2.6 pts avg accuracy and ~18% fewer training FLOPs",
+      "summary": "Deterministic top-k routers in MoE models are prone to unstable expert assignment during training. StaVER models the expert assignment as a latent variable and samples it via variational inference; the training objective is an ELBO that combines the language-modeling loss with a load-balancing term, replacing the usual hand-tuned auxiliary balancing loss.",
+      "result": "On models from 1.8B to 6.6B parameters, average accuracy across eight downstream benchmarks improves by up to 2.6 percentage points over the strongest baseline, estimated training FLOPs drop by about 18%, and it reports the lowest pre-training perplexity among compared routers.",
+      "critique": "Scale stops at 6.6B, well short of production MoEs where routing instability matters most. The FLOPs saving is 'estimated' and the abstract does not name the baselines or say whether the gain holds at matched wall-clock time, given the added sampling cost. Expert counts and top-k settings are not given in the listing.",
+      "authors": [
+        "Dandan Liang",
+        "Jianing Zhang",
+        "Rui Li",
+        "Haibo Yang"
+      ],
+      "arxiv_id": "2612.31670"
+    },
+    {
+      "id": "admission-before-arithmetic-nvfp4",
+      "kind": "paper",
+      "title": "Admission Before Arithmetic: Scaling and Anti-Scaling in LLM Inference",
+      "url": "https://arxiv.org/abs/2612.32537",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "Smaller NVFP4 checkpoints free KV memory for more concurrent requests, which can matter more than faster FP8 kernels, the paper argues",
+      "summary": "Argues that in memory-bound serving, the main win from low-precision weights is admission capacity rather than arithmetic speed: an NVFP4 checkpoint leaves more HBM for KV cache, so more requests can be batched at once, which can beat a faster FP8 kernel path. Provides a model that predicts admission ratios across precisions and deployments.",
+      "result": "Reports up to 28.5x more request capacity than FP8, up to 4x fewer GPUs for a given load, and up to 5.1x throughput per GPU versus BF16; the admission-ratio predictor has 0.25% median error.",
+      "critique": "The 'up to' figures are best cases; the listing does not say which models, context lengths or GPUs produce them, and the 28.5x capacity figure presumably comes from configurations where FP8 barely fits. Authors appear to be NVIDIA-affiliated (Gschwind, Houston), and NVFP4 is NVIDIA's format, so independent replication on other hardware and an accuracy comparison across precisions matter.",
+      "authors": [
+        "Michael Gschwind",
+        "Julien Demouth",
+        "Carlo del Mundo",
+        "Trenton Starkey",
+        "Mike Houston"
+      ],
+      "arxiv_id": "2612.32537"
+    },
+    {
+      "id": "temporal-wave-intelligence-no-pe",
+      "kind": "paper",
+      "title": "Temporal Wave Intelligence: Damped Complex Resonators and Phase-Coherent Attention for Language Models Without Positional Embeddings",
+      "url": "https://arxiv.org/abs/2612.34766",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "PE-free decoder uses damped complex resonators and a FlashAttention-compatible distance penalty; beats RoPE/ALiBi up to 350M",
+      "summary": "Each block first passes the sequence through damped complex resonators (a recurrent, wave-like filter), then runs attention whose queries and keys are built from the resonator outputs' amplitude and phase. Position is carried by phase rather than explicit embeddings, and a distance penalty with an input-dependent horizon is folded into the dot product so it runs on a standard FlashAttention kernel.",
+      "result": "Against ALiBi, KERPLE, FIRE, RoPE, YaRN and FoX at 13M-350M parameters: 4.2% better at 125M / 512 tokens, 2.5-2.9% better beyond the training length at 350M, and 11.8% lower LAMBADA perplexity. Overhead is 4-8%. Removing the resonator phase raises 8192-token perplexity by 13.6-19.8%.",
+      "critique": "Largest model is 350M, so it is unclear whether gains survive at billions of parameters where RoPE variants are well tuned. Results are perplexity-centric; no downstream long-context retrieval tasks (e.g. RULER, needle tests) are reported in the listing. 'Better' percentages are relative perplexity, and the training-token budget is not stated.",
+      "authors": [
+        "Dejan Dodić",
+        "Srđan Jovković",
+        "Dejan Blagojević"
+      ],
+      "arxiv_id": "2612.34766"
+    },
+    {
+      "id": "uno-self-drafting-hybrid-qwen",
+      "kind": "paper",
+      "title": "Making Self-Drafting Fast on a Hybrid Model: A Study of Uno on Qwen3.8-27B",
+      "url": "https://arxiv.org/abs/2612.33910",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "Uno LoRA self-drafting adapted to a hybrid attention/Gated DeltaNet model; half-depth drafter 3.6x faster than autoregressive on an H200",
+      "summary": "Self-drafting speculative decoding trains LoRA adapters so a model drafts its own tokens. On hybrid models that mix attention with Gated DeltaNet recurrent layers, the recurrent state complicates both training and draft/verify rollback. The paper builds a hybrid-aware trainer (replacing a per-block loop) and a half-depth drafter, Uno-Half, that runs only part of the network to draft, for Qwen3.8-27B.",
+      "result": "The trainer is 24x faster than a per-block loop. On one H200 at batch size 1, Uno-Half is 9.6% faster than DFlash2 and 3.6x faster than autoregressive decoding; first-token draft accuracy is 98.9% versus 83.1% for DFlash2.",
+      "critique": "Single model, single GPU, single-request setting; speculative decoding gains usually shrink at higher batch sizes, which is not reported. Margin over the strongest baseline (DFlash2) is under 10%. Task mix and sampling settings are not given in the listing.",
+      "authors": [
+        "Li Wan",
+        "Wentao Lu",
+        "Jesse Clark"
+      ],
+      "arxiv_id": "2612.33910"
+    },
+    {
+      "id": "lfm3-dflash2-edge-drafters",
+      "kind": "release",
+      "title": "LFM3-DFlash2: Hardware-Aware Draft Trees for Edge Devices",
+      "url": "https://www.liquid.ai/blog/lfm3-dflash2",
+      "source": "Liquid AI blog",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "Liquid AI releases DFlash2 drafters for 4-bit LFM3-1.7B and LFM3-VL-2B: 3.4x on M5 Max, 4.5x on Galaxy S26 Ultra with sampling",
+      "summary": "Block-diffusion-style DFlash2 drafters (block size 16, 15 tokens drafted per pass) for LFM3-1.7B and LFM3-VL-2B. A lightweight selector scores each drafted candidate by full path probability and keeps the top K as a draft tree, sized per chip to its memory-to-compute ratio (15 nodes on Apple M5 Max, 34 on Snapdragon in the Galaxy S26 Ultra). Drafters were trained on BF16 rollouts but checkpoint-selected by acceptance against the 4-bit target (Q4_0 QAD on Mac, W4A8 on the NPU). Liquid AI also releases a minimal Apple-silicon inference engine.",
+      "result": "With sampling (temp 0.1) vs. the same 4-bit model without a drafter: M5 Max 1,353 vs 400 tok/s (3.4x) text and 1,283 vs 426 (3.0x) vision; S26 Ultra 178 vs 40 tok/s (4.5x) text and 195 vs 51 (3.8x) vision. Mean accepted length 5.1 (M5 Max, text) and 5.4 (S26 Ultra).",
+      "critique": "Vendor-reported; baselines are the no-drafter model, not other speculative methods (EAGLE, earlier DSpark drafters) on the same hardware. S26 baselines were measured on a subset of prompts. Drafter parameter count is not stated on Liquid AI's page (a newsletter reports 338.8M). Lossless output is a property of the rejection-sampling scheme, not separately verified.",
+      "authors": [
+        "Liquid AI"
+      ]
+    },
+    {
+      "id": "ssp-self-speculative-prefill",
+      "kind": "paper",
+      "title": "SSP: Self-Speculative Prefill",
+      "url": "https://arxiv.org/abs/2612.33266",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "SSP drafts long-context prefill KV caches with low-rank residual maps and verifies them; 1.34x TTFT at 128K on Llama-3.1-8B vs POP",
+      "summary": "Speeds up long-context prefill by constructing most of the KV cache cheaply and verifying it. Draft KV entries come from low-rank residual KV maps applied with frozen base weights; a training-free verification score decides per region whether to accept the draft or fall back to full computation (with routing and fallback in the ACSSP variant).",
+      "result": "Versus POP on Llama-3.1-8B-Instruct: up to 7.47 points better average quality on LongBench and RepoBench, 1.25x and 1.34x TTFT speedups on RULER at 32K and 128K, and up to 20.19% fewer mean prefill matmul FLOPs.",
+      "critique": "Only one 8B model is named. Speedups are modest and compared mainly against POP rather than established prefill-compression methods (e.g. MInference-style sparse prefill). The low-rank maps need fitting, and their cost is not reported in the listing. Abstract page fetch was not approved; figures come from the listing.",
+      "authors": [
+        "Jing Zhang",
+        "Zuqi Zhang",
+        "Yifeng Yuan",
+        "Wei-Han Yu",
+        "Ka-Fai Un",
+        "Jiawei Xu"
+      ],
+      "arxiv_id": "2612.33266"
+    },
+    {
+      "id": "routing-the-speculation-moe",
+      "kind": "paper",
+      "title": "Routing the Speculation: Expert-Activation Footprint as a Missing Dimension in MoE Speculative Decoding",
+      "url": "https://arxiv.org/abs/2612.32635",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "MoE verification cost tracks distinct activated experts, not draft length; footprint-aware tree picker up to 2x goodput under load",
+      "summary": "In speculative decoding on MoE models, verifying a wider or longer draft tree can activate many more distinct experts, so verification cost is driven by expert-activation footprint rather than token count. The paper adds a footprint term to the verification cost model and uses it to pick draft-tree shapes at runtime.",
+      "result": "Adding the footprint term raises the cost model's within-point R² from 0.78 to 0.92 and cuts fitted width cost by a median 76%. The tree-shape picker improves goodput under load by up to 2x over a static default and 63% over an architecture-blind budget.",
+      "critique": "Baselines are the authors' own static and architecture-blind configurations, not published MoE-aware speculative systems. Models, hardware and drafter are not named in the listing. 'Up to' gains under load may not reflect typical traffic.",
+      "authors": [
+        "Farhoud Jafari Kaleibar",
+        "Amr M. Zaki",
+        "Honggeun Ji",
+        "Marin Litoiu"
+      ],
+      "arxiv_id": "2612.32635"
+    },
+    {
+      "id": "fisherquant-reasoning-quantization",
+      "kind": "paper",
+      "title": "FisherQuant: Trajectory-Sensitive Low-Bit Quantization for Reasoning Models",
+      "url": "https://arxiv.org/abs/2612.33476",
+      "source": "arXiv",
+      "category": "efficiency",
+      "on_focus": true,
+      "headline": "FisherQuant weights block-scale search by trajectory Fisher sensitivity; +28.1 AIME points for 3-bit Qwen3-8B vs unweighted MSE search",
+      "summary": "Offline, rotation-free post-training quantization for reasoning models. Instead of choosing per-block scales to minimise unweighted reconstruction MSE, it weights the error by Fisher sensitivity measured along reasoning trajectories, so weights that steer long chains of thought are preserved. A mixed-precision extension targets W4A4 / MXFP4.",
+      "result": "At 3-bit versus unweighted MSE scale search: AIME accuracy +28.1 points on Qwen3-8B and +15.0 on Qwen3.5-35B-A3B, with about 18% shorter responses. Under W4A4 the mixed-precision extension adds another 6.5 points over plain MXFP4.",
+      "critique": "The baseline is a naive MSE scale search, not GPTQ, AWQ or rotation methods (QuaRot/SpinQuant), so the size of the gain against the state of the art is unknown. AIME has few problems, so large point swings are noisy; full-precision reference scores are not given in the listing.",
+      "authors": [
+        "Qihong Lin",
+        "Zongzuo Wang",
+        "Huabing Yan"
+      ],
+      "arxiv_id": "2612.33476"
+    },
+    {
+      "id": "zipsradamw-masterless-4bit",
+      "kind": "paper",
+      "title": "ZipSRAdamW: Masterless 4-Bit AdamW via Emb32/LN32 Protection, Zero-Division Preconditioner-Space Stochastic Rounding, and Single-Pass Fused Triton Kernels",
+      "url": "https://arxiv.org/abs/2612.32866",
+      "source": "arXiv",
+      "category": "training",
+      "on_focus": true,
+      "headline": "ZipSRAdamW drops the FP32 master copy for dense weights in a 4-bit AdamW with fused Triton kernels; 3.10-3.70 bytes per parameter persistent",
+      "summary": "A 4-bit AdamW that removes the FP32 master weights for dense 2D matrices, keeping embeddings and LayerNorm in FP32, and uses stochastic rounding in the preconditioner space (with a zero-division safeguard) so low-precision updates do not stall. Optimizer state update is a single-pass fused Triton kernel.",
+      "result": "Persistent storage is 3.10-3.70 bytes per parameter. On an RTX PRO 6000 Blackwell it runs 1.65x-2.68x faster than fused FP32 AdamW from 124M to 3.48B parameters, and 4.73x-14.3x faster than torchao's 4-bit optimizer up to 6.74B.",
+      "critique": "Speed results are optimizer-step throughput; the listing gives no final-loss or downstream comparison at scale, which is the real question for masterless low-precision training. Single-author lab, single workstation GPU, models up to 6.74B.",
+      "authors": [
+        "Lngel Kyo"
+      ],
+      "arxiv_id": "2612.32866"
+    },
+    {
+      "id": "mor-update-strength-gates",
+      "kind": "paper",
+      "title": "Beyond Recursion Depth: Understanding and Learning Update Strength in Token-Routed Recursive Transformers",
+      "url": "https://arxiv.org/abs/2612.32628",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "Two ReZero-style gates decouple update magnitude from recursion depth in Mixture-of-Recursions, lowering NLL vs token-choice MoR",
+      "summary": "In Mixture-of-Recursions (token-routed recursive Transformers that reuse a shared block a variable number of times per token), the size of each token's update is tied to how many recursions it gets. The paper adds two ReZero-style learnable residual gates so update strength is learned separately from recursion depth.",
+      "result": "At recursion depth three after 29.70B tokens: NLL 2.8679 and 2.8615 (two gate variants) versus 2.9163 for published token-choice MoR; zero-shot accuracy 41.0% and 41.2% versus 40.0%.",
+      "critique": "One-point zero-shot gains at a single depth and token budget; model size and variance across seeds are not given in the listing. Compared only against MoR, not against a parameter-matched standard Transformer, so the efficiency case for recursion is not tested.",
+      "authors": [
+        "Yihao Fang",
+        "Boxing Chen"
+      ],
+      "arxiv_id": "2612.32628"
+    }
+  ]
+}
