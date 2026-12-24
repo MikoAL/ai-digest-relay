@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-23T09:34:12+08:00",
+  "updated_at": "2026-12-24T09:35:10+08:00",
   "digests": [
+    {
+      "date": "2026-12-24",
+      "item_count": 12,
+      "on_focus_count": 11,
+      "top_headline": "Embedding Skip Connections match a baseline at ~11% fewer training FLOPs; 2-stream mHC+ESC matches 4-stream mHC (300M-6B)",
+      "json": "digests/2026-12-24.json",
+      "md": "digests/2026-12-24.md"
+    },
     {
       "date": "2026-12-23",
       "item_count": 11,
