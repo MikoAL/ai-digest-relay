@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-24T09:35:10+08:00",
+  "updated_at": "2026-12-25T09:34:24+08:00",
   "digests": [
+    {
+      "date": "2026-12-25",
+      "item_count": 12,
+      "on_focus_count": 12,
+      "top_headline": "Linear Indexer folds DeepSeek Sparse Attention's 64 indexer heads into one: 10.4x faster indexer, 1.39x prefill TTFT at 256K",
+      "json": "digests/2026-12-25.json",
+      "md": "digests/2026-12-25.md"
+    },
     {
       "date": "2026-12-24",
       "item_count": 12,
