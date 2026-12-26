@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-26",
+  "generated_at": "2026-12-26T09:28:45+08:00",
+  "notes": "Saturday in Taipei, so no new arXiv batch this morning (arXiv does not announce Fri/Sat evenings US Eastern). Papers come from arXiv's Friday 25 December 2026 listing (announced Thu 24 Dec 20:00 ET), which earlier digests did not cover: cs.LG /new (stored copy retrieved 25 Dec 16:48 UTC; characters 0-300K of ~838K read, so later cross-lists and replacements were not checked) and cs.CL /new (stored copy, 25 Dec 16:48 UTC; characters 0-100K of ~478K read). Summaries, figures and author lists rest on listing abstracts read through a summarizing fetch; no abstract or PDF page was opened, so check figures against the papers. Skipped because the fetch approval was not answered: the Hugging Face model card for tencent/Hy4.1-flash (a release tracker lists it on 24 Dec: ~155.5B base + 63.5B Engram, ~11.3B text active, 1M context; not included without a primary source); a search did not surface the card. No usable Hacker News front page or Hugging Face daily-papers page turned up through search. GLM-5.4 appears as an update: vLLM's day-0 post confirms the released MXFP8 checkpoint, which earlier digests could not. Also seen but not included: Godwit, freeing model weights for KV cache mid-generation (2612.40182; +36,864 tokens on Qwen3-8B), SIEVE clustered sparse attention (2612.40324, no numbers), Hessian rotation in large-step LLM optimization (2612.40275; up to 79.2 deg per step), linear-attention Turing-completeness proof in Lean 4 (2612.39772), CDLM-Solver 16-step diffusion LM sampling (2612.41338; ~45x fewer NFEs), continuous diffusion LMs vs GPTs at 0.6B (2612.40371), Looped weight-space programming (2612.41432), geo-distributed training cost study (2612.39967), surrogate-guided serving config search (2612.40066), bit-width law for quantization (2612.40897), and Astra-Attn video DiT sparse attention (2612.40216).",
+  "items": [
+    {
+      "id": "psa-keys-before-queries",
+      "kind": "paper",
+      "title": "Keys Before Queries: Predicting Key Importance for Long-Context LLM Inference",
+      "url": "https://arxiv.org/abs/2612.40067",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "Predictive Sparse Attention prefetches keys from host memory: 1.6x dense decode throughput on Gemma 4 31B at 32K, RULER/HELMET within 1.2",
+      "summary": "Sparse attention normally needs the current query before it can pick which keys to load, so offloaded KV caches stall the GPU. PSA (post-training, no weight changes) trains small predictors that map one layer's pre-softmax attention scores to the next layer's key importance, so the needed keys can be prefetched from host memory while the previous layer runs. Predictors are trained on 16K-token windows.",
+      "result": "On Gemma 4 31B at 32K context on one H100, PSA with the KV cache in host memory reaches about 1.6x the decoding throughput of dense attention with the cache in GPU memory, with RULER and HELMET averages within 1.2 points of dense. Predictors trained at 16K generalize to 128K contexts.",
+      "critique": "Main comparison is against dense attention, not against other offloading sparse-attention systems (e.g. query-aware top-k or retrieval-based KV methods) at matched memory; a single model and GPU in the headline number. Predictor training cost and accuracy at the long end (128K) are not quantified in the abstract. Read from the arXiv listing abstract only.",
+      "authors": [
+        "Mitchell Fream",
+        "Sun A Cho",
+        "Nathan Beckmann",
+        "Brandon Lucia"
+      ],
+      "arxiv_id": "2612.40067"
+    },
+    {
+      "id": "2kb-token-shared-kv",
+      "kind": "paper",
+      "title": "The 2KB Token: Attending Directly to a Shared Cross-Layer KV Cache",
+      "url": "https://arxiv.org/abs/2612.40502",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "2KB Token: one shared int4 code per token for all layers' K/V (64-72x), 98.8-99.3% of bf16 LongBench on Qwen3-4B / Llama-3.1-8B",
+      "summary": "Compresses all layers' keys and values for a token into a single shared 2 KB int4 code. Each layer reads a depth-local cyclic slice of the code, and a fused Triton kernel attends to it directly without unpacking to bf16. Model weights stay frozen; a linear encoder/decoder is trained offline with self-distilled KL 'healing'. Composes with SnapKV token eviction.",
+      "result": "Retains 98.8-99.3% of bf16 accuracy on 8-task LongBench and matches bf16 on 32K RULER needle retrieval (Qwen3-4B, Llama-3.1-8B-Instruct); with SnapKV reaches 1 KB/token (144x) with no reported accuracy drop. On a 24 GB L4: decode 7.9-9.0x faster than reconstructing K/V per layer, 21-32x larger batches (up to 64 concurrent 32K sequences), 2.0-5.25x higher peak throughput than FlashDecoding bf16.",
+      "critique": "Single author; small models (4B, 8B) on one consumer-class GPU. Baselines are bf16 and per-layer reconstruction, not competing KV-compression methods (KV quantization, cross-layer sharing such as CLA/MLA-style latents) at equal bytes. Harder long-context reasoning benchmarks beyond LongBench/RULER needle are not reported. Read from listing abstract only.",
+      "authors": [
+        "Lucian Bicsi"
+      ],
+      "arxiv_id": "2612.40502"
+    },
+    {
+      "id": "rivus-remote-cpu-kv",
+      "kind": "paper",
+      "title": "Rivus: Out of HBM? Serving Infinite Remote CPU KV Cache at Local GPU Speed",
+      "url": "https://arxiv.org/abs/2612.40458",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "Rivus serves KV cache from remote CPU memory at 95.4-99.7% of local-GPU performance; up to 19.9x lower TTFT than Mooncake, LMCache, FlexKV",
+      "summary": "Distributed KV caching framework that keeps the KV cache in remote CPU memory. Data plane: removes RDMA transfer fragmentation caused by PagedAttention's block layout, overlaps layer-wise remote transfers with prefill compute, and limits interference with GPU forward passes. A cluster-level control plane schedules each transfer within the compute-overlap window at the lowest bandwidth that still finishes on time.",
+      "result": "With the whole KV cache remote, 95.4-99.7% of local-GPU performance across 16K-128K prefixes and 2K-8K extends at 66.7-98.5% hit rates, on GLM-5.3, DeepSeek-V4-Pro and Llama 4 Maverick. Up to 19.9x lower TTFT and up to 3.13x higher prefill-heavy throughput at matched TTFT vs Mooncake, LMCache and FlexKV.",
+      "critique": "'Up to' figures are maxima; median gains and the network fabric/bandwidth assumed are not given in the abstract. Performance at low hit rates and under decode-heavy workloads is not described. Cross-listed from cs.DC; read from listing abstract only.",
+      "authors": [
+        "Zhuoran Zhu",
+        "Hao Lin",
+        "Yida Wang",
+        "Yiming Zhou",
+        "Quanlu Zhang",
+        "Xiuhong Li",
+        "Zhenhua Li",
+        "Kangdi Chen",
+        "Jinming Ma",
+        "Chenghao Zhou",
+        "Xu Fu",
+        "Jialing Zhang",
+        "Ke Hong",
+        "Chao Yu",
+        "Boxun Li",
+        "Guohao Dai",
+        "Yu Wang"
+      ],
+      "arxiv_id": "2612.40458"
+    },
+    {
+      "id": "vllm-ergo-activation-sparsity",
+      "kind": "news",
+      "title": "Exploiting Activation Sparsity in Amazon Ergo (vLLM blog)",
+      "url": "https://vllm.ai/blog/2026-12-22-ergo-activation-sparsity",
+      "source": "vLLM blog",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "vLLM kernels skip zeroed ReLU² channels in Amazon Ergo's MoE experts: decode 7-10% faster per user on 2x8 B200 (up to 16% on random prompts)",
+      "summary": "Posted 22 Dec by Roberto L. Castro (Red Hat). Amazon Ergo is a 1.1T-parameter MoE (8 of 256 routed experts + 1 shared, ~55B active, MXFP4 routed experts, ReLU² activation). At batch 16, 84-97% of down-projection inputs to routed experts are exactly zero, so new kernels build per-expert lists of non-zero channels and skip the matching weight rows (Hopper: software MXFP4->BF16 dequant; Blackwell: MXFP4 upconverted to FP8 at load with MXFP8 activations). Falls back to dense above 64 tokens per step.",
+      "result": "End to end (AgentX, 2x 8xB200): decode 7-10% faster per user across 4-32 sessions (295 -> 325 tok/s/user at 16), similar total throughput. Sparse GEMM2 on H200 1.7-2.1x faster than Humming W4A8 and 2.1-2.9x faster than Marlin W4A16; full MoE stage on B300 1.24-1.30x faster than TRT-LLM.",
+      "critique": "Experimental and off by default. Accuracy parity is asserted ('no statistically significant difference') without benchmark scores. The post gives two different ranges for the B300 MoE-stage speedup (1.24-1.30x vs 1.12-1.30x). Gains vanish at larger decode batches (dense wins between 96 and 128 concurrent requests) and the sparse GEMM2 was 10-13% slower end to end on GB200 outside FlashInfer's fused runner. Sparsity was measured mainly on GSM8K prompts."
+    },
+    {
+      "id": "glm-5-4-vllm-day0",
+      "kind": "release",
+      "title": "GLM-5.4 on vLLM: Day-0 Support for Large Looped Model",
+      "url": "https://vllm.ai/blog/2026-12-23-glm54-day0",
+      "source": "vLLM blog",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "vLLM day-0 support for GLM-5.4: 754B/~32B-active looped MoE, 28-layer block run twice, MLA+DSA, MXFP8 weights; 65.6K tok/s/GPU on GB300",
+      "summary": "Update on GLM-5.4 (covered 24 Nov; earlier digests could not confirm open weights). vLLM's 23 Dec post describes the released MXFP8 checkpoint served as zai-org/GLM-5.4: 754B total, ~32B active, 1M context, multimodal via a 24-layer ViT. 78 stored decoder layers (3 dense + 75 MoE; 256 routed + 1 shared expert, top-8) execute as 106 layers: the middle 28-layer block (layers 26-53) runs twice with a learned residual gate, the second pass reusing the first pass's weights and top-k expert selection with its own 128-token sliding-window KV, so the extra depth costs compute and KV but no parameters. Attention is MLA with DeepSeek Sparse Attention (top-k 2048), with a full indexer every fourth layer and the other three reusing its top-k. Speculative decoding via a 1-layer MTP head or a DFlash2 drafter. Supported on NVIDIA GB300/B300, AMD MI350X, Huawei Ascend 950DT/A3/A2 and Alibaba T-Head Zhenwu PPUs.",
+      "result": "Unofficial SemiAnalysis AgentX runs on GB300 (393 replayed Claude Code sessions, ~300K-token prompts, ~97% prefix-cache hits): P90 465 tok/s per user for a single session (P90 TTFT 1.19 s, 12 GPUs, DFlash2 K=7); 65.6K tok/s per GPU at 512 sessions with P90 interactivity above 100 tok/s per user. DFlash2 K=5 cut single-session decode step time 12.80 -> 8.90 ms (1.44x). Zero-mismatch LoRA RL: 0 of 18.6M tokens with differing log-probs over 41 steps.",
+      "critique": "This is vLLM's serving post, not Z.ai's model card (the Hugging Face card could not be fetched this run), and it gives no quality benchmarks for the model or the loop. Throughput figures are self-described as unofficial, from one Blackwell configuration, and the chart omits points with over 1% request errors; drafter acceptance lengths (4.34 at K=5, 5.02 at K=7) are synthetic, measured on SPEED-Bench coding rather than the replayed traffic. Ascend cannot yet serve the model on a single node."
+    },
+    {
+      "id": "look-it-up-static-token-table",
+      "kind": "paper",
+      "title": "Look It Up: A Static Token Table Carries Most of a Routed FFN's Gain",
+      "url": "https://arxiv.org/abs/2612.39962",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "A fixed token-to-expert table taken from a trained router recovers ~85% of the routed FFN's loss gain over a 124M GPT-2",
+      "summary": "Asks how much of a routed (MoE-style) FFN's benefit comes from contextual routing versus a token-type to expert-group assignment. The authors extract a lookup table from a trained router, discard the router, and train a fresh model with the table held fixed; controls swap table rows among tokens of equal width and similar frequency.",
+      "result": "On OpenWebText, the static table recovers about 85% of the router's validation-loss reduction over a 124M GPT-2 at comparable compute; row-swapping drops recovery to about 60% and raises loss in all eight paired comparisons at 51M and 124M (default learning rate). At 51M the tables transfer across seeds and corpora.",
+      "critique": "Tiny scale (51M-124M, GPT-2 on OpenWebText); unclear whether the finding holds for modern fine-grained MoEs at billions of parameters or for downstream tasks. The baseline is a dense GPT-2, not a matched learned-router MoE in every comparison. The authors leave open whether the gain comes from within-layer sharing or cross-layer alignment. Read from listing abstract only.",
+      "authors": [
+        "Daniel Zhang",
+        "Zheng Ma",
+        "Jiazhen Chen",
+        "Jiacheng Chen",
+        "Ali Ghodsi"
+      ],
+      "arxiv_id": "2612.39962"
+    },
+    {
+      "id": "dsa-copying-heads",
+      "kind": "paper",
+      "title": "Does Sparse Attention Fail the Heads That Copy?",
+      "url": "https://arxiv.org/abs/2612.40731",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "DeepSeek Sparse Attention's shared indexer drops tokens copying heads need: 20-30 point loss on a copy task, perplexity barely moves",
+      "summary": "In DSA, one small indexer picks a token set shared by all heads. The paper decomposes the gap to ideal selection into three sources: small budget, sharing across heads, and the indexer's imperfect mimicry of full attention. Trained DSA indexers on Qwen3 models following DeepSeek's first training stage. Fix: give only the identified copying (e.g. induction) heads a few dozen private extra tokens.",
+      "result": "When many look-alike sequences compete for the budget, head sharing and imperfect mimicry each cost a copying task 20-30 points while perplexity barely changes. Private extra tokens for copying heads improve accuracy by 13 points over spending the same extra reads on a larger shared set.",
+      "critique": "Uses only DeepSeek's first (indexer warm-up) stage rather than full sparse-attention training, so the failure may shrink after end-to-end sparse training. Evaluation centres on synthetic copying with many distractors; impact on real long-context benchmarks is not reported in the abstract, and Qwen3 model sizes are unstated there.",
+      "authors": [
+        "Rivujit Das",
+        "Srirupa Datta"
+      ],
+      "arxiv_id": "2612.40731"
+    },
+    {
+      "id": "gluquant-2bit-diffusion-moe",
+      "kind": "paper",
+      "title": "GLUQuant: Leveraging Expert Activation Geometry for 2-Bit Diffusion MoEs",
+      "url": "https://arxiv.org/abs/2612.40315",
+      "source": "arXiv",
+      "category": "efficiency",
+      "on_focus": true,
+      "headline": "GLUQuant: 2.02-bit experts for DiffusionGemma-26B-A4B, 7.91x expert compression, 1.76x faster expert path, within 0.9% of dense on GSM8K",
+      "summary": "Post-training 2-bit quantization of expert weights in a diffusion MoE LM (DiffusionGemma-26B-A4B). Observes that a GLU expert's gate_up matrix reads an activation subspace shared within a layer while down_proj reads an expert-private subspace, allocates bits accordingly, and codes the residual with an E8 nested lattice that needs no side information. A roofline analysis puts the useful bit width near 2.07 bits for diffusion decoding.",
+      "result": "At 2.02 bits without fine-tuning: experts compressed 7.91x, model 10.6 GB, expert path 1.76x faster than bf16; beats 2-bit GPTQ, expert-level mixed precision and distillation-free QuIP# on most of eight tasks; within 0.9% of dense on GSM8K. Changing the calibration corpus shifts its score by 0.15 points vs 11.15 for GPTQ.",
+      "critique": "Single author and a single model; 'most of eight tasks' implies losses on some. No comparison with recent 2-bit methods that use fine-tuning (e.g. QuIP# with fine-tuning, AQLM/QTIP-style), and the speedup is for the expert path, not end-to-end generation. Read from listing abstract only.",
+      "authors": [
+        "Honjar Xing"
+      ],
+      "arxiv_id": "2612.40315"
+    },
+    {
+      "id": "looped-lm-kv-reuse-readers-writers",
+      "kind": "paper",
+      "title": "Good Readers Can Be Poor Writers: KV Cache Reuse in Looped Language Models",
+      "url": "https://arxiv.org/abs/2612.41143",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "KV reuse in looped LMs: a policy that reads a cache well may build a poor one; read-only terminal reuse gives 2.97x prefill, 72->24 GiB",
+      "summary": "In looped Transformers each pass reads earlier KV and writes new KV. The paper separates the 'reader' and 'writer' roles of a cache-reuse policy, traces read dependencies along the prefill critical path and across prefix classes, and adds serving optimizations in vLLM. Evaluated on frozen Ouro-1.4B and ARLoop.",
+      "result": "On Ouro-1.4B (1,280 MMLU-Pro items), half-KV policy 1133 beats 1222 by 4.4 points when reading Ouro's own cache but trails by 8.0 when each policy builds its own. Read-only terminal reuse gives 2.97x faster prefill and cuts memory from 72 to 24 GiB at 12 passes; class-keyed prefixes halve 8K serving time on 8-token replies.",
+      "critique": "Small models (1.4B) and a single benchmark slice for the accuracy findings; the accuracy cost of read-only terminal reuse at 12 passes is not stated in the abstract. The 8K serving result is for very short (8-token) replies. Read from listing abstract only.",
+      "authors": [
+        "Mengqi Li",
+        "Xiao Li"
+      ],
+      "arxiv_id": "2612.41143"
+    },
+    {
+      "id": "opd-few-tokens-normproxy",
+      "kind": "paper",
+      "title": "Why Do So Few Tokens Suffice for On-Policy Distillation? A Gradient-Based Analysis",
+      "url": "https://arxiv.org/abs/2612.40441",
+      "source": "arXiv",
+      "category": "training",
+      "on_focus": true,
+      "headline": "On-policy distillation: top 5% of tokens by gradient norm carry >90% of the gradient; NormProxy matches full OPD using 1% of tokens",
+      "summary": "Analyzes sparse token supervision in on-policy distillation (OPD) across teacher-student pairs on math reasoning, code generation and function calling. Proposes NormProxy, a lightweight scorer that estimates per-token gradient norm without per-token backprop, and decomposes AdamW updates into components parallel and orthogonal to the full-OPD update.",
+      "result": "On average the top 5% of tokens by gradient norm account for over 90% of the net projection of the full gradient. Training on 1% of tokens per batch selected by NormProxy matches full OPD's final performance on all three tasks; the parallel update component alone preserves most gains, the orthogonal component alone is ineffective or harmful.",
+      "critique": "Abstract names no model sizes, teachers or benchmark scores, and gives no wall-clock or compute savings (selecting 1% of tokens does not remove rollout or teacher-forward cost). Only compared with full OPD, not with other token-selection or entropy-based baselines. Read from listing abstract only.",
+      "authors": [
+        "Yifan He",
+        "Rui Su",
+        "Feng Lv",
+        "Yang Yang",
+        "Guanjun Jiang"
+      ],
+      "arxiv_id": "2612.40441"
+    },
+    {
+      "id": "macrofit-mxfp4",
+      "kind": "paper",
+      "title": "MacroFit: Hardware-Efficient Macro Scaling for MXFP4 Quantization",
+      "url": "https://arxiv.org/abs/2612.40738",
+      "source": "arXiv",
+      "category": "efficiency",
+      "on_focus": true,
+      "headline": "MacroFit adds one Hessian-chosen scale per output row to MXFP4 weights; beats Macro Block Scaling at 0.44% throughput cost on MI355X",
+      "summary": "MXFP4 block scales are E8M0, i.e. powers of two, which wastes precision. MacroFit attaches one extra per-row factor, applied once in the GEMM epilogue; offline it chooses among 16 candidate factors per row using the dense empirical Hessian of quantized calibration activations to minimize weight-induced output error. Inference uses standard MXFP4 blocks plus one factor per row.",
+      "result": "Lower WikiText-2 perplexity and higher six-task mean accuracy than Macro Block Scaling (MBS) on Qwen3-8B, Gemma-4-12B and Qwen3.5-35B-A3B; on Qwen3-8B served with vLLM on AMD Instinct MI355X, output throughput is only 0.44% below MXFP4 round-to-nearest.",
+      "critique": "The abstract gives no perplexity or accuracy values, so the size of the gain over MBS (and over plain RTN or GPTQ-style MXFP4) cannot be judged. Throughput measured on one AMD GPU and one model. Read from listing abstract only.",
+      "authors": [
+        "Lin Zhao",
+        "Haoyang Li",
+        "Hang Yang",
+        "Wei Luo",
+        "Xinjun Niu",
+        "Ke Wang",
+        "Spandan Tiwari",
+        "Ashish Sirasao"
+      ],
+      "arxiv_id": "2612.40738"
+    }
+  ]
+}

@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-25T09:34:24+08:00",
+  "updated_at": "2026-12-26T09:28:45+08:00",
   "digests": [
+    {
+      "date": "2026-12-26",
+      "item_count": 11,
+      "on_focus_count": 11,
+      "top_headline": "Predictive Sparse Attention prefetches keys from host memory: 1.6x dense decode throughput on Gemma 4 31B at 32K, RULER/HELMET within 1.2",
+      "json": "digests/2026-12-26.json",
+      "md": "digests/2026-12-26.md"
+    },
     {
       "date": "2026-12-25",
       "item_count": 12,
