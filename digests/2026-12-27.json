@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-27",
+  "generated_at": "2026-12-27T09:45:11+08:00",
+  "notes": "Sunday in Taipei, so no new arXiv batch this morning (arXiv does not announce Fri/Sat evenings US Eastern; the holiday week may also shift schedules). Papers come from arXiv's Friday 25 December 2026 listing, reading the parts earlier digests did not: cs.LG /new characters 200K-600K of ~838K (stored copy, 26 Dec 19:11 UTC; 400K-600K was mostly replacements) and cs.CL /new characters 100K-300K of ~478K (stored copy, 25 Dec 16:48 UTC). Weaver (2607.06763) is a revised paper (v4, 24 Dec; accepted at ICLR 2027) not covered before. Hy4.1 flash appears as an update of earlier notes: Tencent's GitHub repo now gives a primary source, which 25 and 26 Dec digests lacked. Paper summaries, figures and author lists rest on listing abstracts read through a summarizing fetch; no abstract or PDF page was opened, so check figures against the papers. Skipped because the fetch approval was not answered: the arXiv abstract page for 2612.40980 (so no paper abs pages were opened), the GitHub release page for vLLM v0.36.0 (the vLLM item rests on secondary coverage), and an earlier attempt at the Ling-3.3-flash model card (it later loaded via a search result). One news roundup (theindependentai.com) failed to load. No usable Hugging Face daily-papers or Hacker News front page turned up through search. Also seen but not included: Probe, Predict, Plan, hardware-aware test-time scaling on Apple Silicon (2612.40754; 8 parallel samples cost 2.7-6.1x one sample), MARS serving-config search (2612.40066; median 20% cost cut on eight Amazon workloads), NumericBridge GPU/NPU numerical-discrepancy repairs (2612.41334), Delta-Softmax Attention revision (2612.20844), SherryOmni NVFP4 speech adapter on Qwen4-35B-A3B (2612.40932), and Spectral Compact Training revision (2604.00733).",
+  "items": [
+    {
+      "id": "hy41-flash",
+      "kind": "release",
+      "title": "Tencent Hy4.1 flash (open weights, ~220B total / ~12B active MoE with Engram n-gram memory)",
+      "url": "https://github.com/Tencent-Hunyuan/Hy4.1-flash",
+      "source": "Tencent Hunyuan GitHub",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "Tencent Hy4.1 flash: 220B MoE (~12B active) with 64B Engram n-gram tables, sparse+sliding attention, 1M context, built-in 0.85B drafter",
+      "summary": "Update: 25-26 Dec digests noted this model but lacked a primary source; Tencent's GitHub repo now gives the details (a release tracker dates it 24 Dec; the repo gives no date). 220B total parameters, of which 63.5B are Engram: hashed bigram/trigram embedding tables looked up at backbone layers 1, 11, 21 and 31. 155.5B excluding Engram, ViT and drafter; ~11.3B text + 0.43B vision active per token. 42 layers (1 dense, 41 MoE; 512 routed experts + 1 shared, 16 routed active), hidden 3,072 with 4 residual streams via identity Hyper-Connections. Attention interleaves sparse IndexPool attention (up to 2,048 selected tokens) with 512-token sliding-window attention at ~1:3, using MLA. 1M context. A 5-layer 0.85B DFly2.1 speculative drafter reuses the target's KV cache and sparse indices, so it adds no KV memory. INT4 variant offered; vLLM and SGLang images provided.",
+      "result": "Few-shot base scores vs Hy4 Base / DeepSeek-V4-flash-Base / DeepSeek-V4-Pro-Base: MMLU 88.7 (91.6 / 89.7 / 91.1), MMLU-Pro 71.1 (73.9 / 68.6 / 73.4), SimpleQA 37.5 (57.2 / 31.3 / 52.1), MBPP-plus 73.7 (74.0 / 76.8 / 79.1). Instruct model: 74.9% on OSWorld 2.1, +6.8 points over Hy4 flash.",
+      "critique": "All numbers are Tencent's own. The base model trails its predecessor Hy4 Base on every listed benchmark and the repo itself warns that few-shot answers are sometimes misformatted, which may distort scores. No ablation isolates what Engram or the IndexPool/SWA mix buys, and no drafter acceptance rates or throughput numbers are given. Main-weight precision is not stated; Transformers support needs an unmerged PR build; custom Tencent Hy license, not OSI open source."
+    },
+    {
+      "id": "ling-3-3-flash",
+      "kind": "release",
+      "title": "inclusionAI Ling-3.3-flash (open weights, 560B-total / 25B-active hybrid-linear multimodal MoE)",
+      "url": "https://huggingface.co/inclusionAI/Ling-3.3-flash",
+      "source": "Hugging Face model card",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "Ling-3.3-flash: MIT-licensed 560B MoE, 25B active, 63 KDA + 9 CSA attention layers, 1M context; AA Index 41 vs 30 for Ling-3.2-flash",
+      "summary": "Ant Group's inclusionAI released Ling-3.3-flash (listed 25 Dec by a release tracker), a native multimodal (text, image, video) hybrid-linear MoE. 72 layers (4 dense) mixing 63 KDA and 9 CSA attention layers at 7:1; the CSA layers use an indexer with 32 heads, compression ratio 4 and top-k 2,048. 512 routed experts + 1 shared, 8 active; hidden 4,096, expert width 1,280; 1M-token context. Weights ship in FP8 E4M3 (128x128 blocks) with BF16 for the vision encoder, router and CSA indexer. SGLang's cookbook adds a DSpark speculative drafter (Ling-3.3-flash-dspark).",
+      "result": "Vs Ling-3.2-flash at the same scale: Artificial Analysis Intelligence Index 30 -> 41, Terminal-Bench-Science 19.1% -> 39.0%, HLE Diamond 18.5 -> 37.1, AutomationBench-AA 64.4 -> 78.7, AA-Omniscience hallucination rate 34.7% -> 20.8%. SGLang's cookbook on 4x GB300 (TP4) reports DSpark speedups of 1.47-1.67x at concurrency 1 (e.g. 124.9 -> 201.7 tok/s at 1K input) and 1.36x geometric mean across eight workloads, with GSM8K 96.66% (target) vs 96.51% (DSpark).",
+      "critique": "The card compares only against its own predecessor, not other open MoEs of similar size (e.g. DeepSeek-V4 or Qwen4 variants); the cross-model chart is an image only. The card does not explain what KDA and CSA are, and gives no training details beyond a summary PDF, so the architectural change from Ling-3.2 is not separated from data or post-training changes. Throughput figures come from SGLang's docs, not from inclusionAI; only the GB300 setup is marked verified there."
+    },
+    {
+      "id": "weaver-trees-from-marginals",
+      "kind": "paper",
+      "title": "Trees from Marginals: Autoregressive drafting with factorized priors",
+      "url": "https://arxiv.org/abs/2607.06763",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "Weaver builds draft trees from a parallel drafter's top-K with a small AR adapter: 4.09x over AR and 1.22x over DFlash on Qwen3.6-27B, B200",
+      "summary": "Factorized (parallel) drafters such as DFlash predict several future tokens independently, so acceptance falls at later draft positions and large speculative budgets are wasted. Weaver adds a lightweight autoregressive adapter that builds proposal trees from the factorized drafter's top-K candidates per position, restoring dependence between drafted tokens without a full-vocabulary projection. It also adds a rollback-free tree-verification algorithm for targets with Gated DeltaNet (linear-attention) layers, whose recurrent state cannot simply be truncated, implemented as CUDA and Metal kernels. v4 posted 24 Dec 2026 (first version July 2026); accepted at ICLR 2027.",
+      "result": "Lossless speedups with Qwen3.6-27B: 4.09x over autoregressive decoding and 1.22x over DFlash on NVIDIA B200; 3.11x and 1.35x on Apple M5 Max; 6.29x and 1.51x on DGX Spark.",
+      "critique": "One target model in the abstract; speedups are averages with no per-task breakdown or batch-size sweep, and gains over DFlash are largest on local hardware, where batch 1 dominates, which may not carry over to batched serving. No comparison against other tree methods (e.g. EAGLE-style dynamic trees) in the abstract. What changed in v4 vs v3 is not stated. Read from the arXiv abstract page."
+    },
+    {
+      "id": "torchspec-disaggregated-draft-training",
+      "kind": "paper",
+      "title": "TorchSpec: A Framework for Disaggregated Speculative Decode Training",
+      "url": "https://arxiv.org/abs/2612.40677",
+      "source": "arXiv",
+      "category": "training",
+      "on_focus": true,
+      "headline": "TorchSpec trains speculative drafters on a separate GPU pool fed by streamed target hidden states; DFlash2 draft gives 2.1x at concurrency 1",
+      "summary": "Training draft models for speculative decoding needs the target model's hidden states, which are usually either recomputed alongside training or dumped to storage. TorchSpec splits target-model inference and draft training into separately sized GPU pools and streams hidden states between them through bounded memory, with an offline replay mode for multi-epoch training. The authors used it to train Kimi-K3 drafts at contexts up to 64K tokens.",
+      "result": "A single DSpark draft-training run processed about 2.18B input tokens in 1.1K GPU-hours. The resulting DFlash2 draft raises serving throughput over non-speculative decoding by 2.1x at concurrency 1 and 1.16x at concurrency 32.",
+      "critique": "The abstract gives no comparison against colocated or store-to-disk draft-training pipelines, so the framework's own efficiency gain is not quantified; the 2.1x/1.16x figures measure the draft, not TorchSpec. Target model and hardware for the serving numbers are not specified in the abstract. Read from the arXiv listing abstract only.",
+      "authors": [
+        "Yubo Wang",
+        "Yinghui Liu",
+        "Qingyang Wu",
+        "Doğaç Eldenk",
+        "Yineng Zhang"
+      ],
+      "arxiv_id": "2612.40677"
+    },
+    {
+      "id": "surco-ssm-state-pruning",
+      "kind": "paper",
+      "title": "SURCO: Survivor Compensation for Recurrent State Pruning of State Space Models",
+      "url": "https://arxiv.org/abs/2612.40980",
+      "source": "arXiv",
+      "category": "efficiency",
+      "on_focus": true,
+      "headline": "SURCO refits surviving Mamba state readouts by least squares after pruning: 1.72x batch-256 throughput at 50% state removal on Mamba-3",
+      "summary": "Pruning dimensions of an SSM's recurrent state cuts memory and compute but loses the information those dimensions carried. SURCO is training-free: once a pruning mask is fixed, it re-weights the readouts of the surviving state dimensions with a closed-form least-squares fit so they compensate for the removed ones. The pruned state is then physically materialized (smaller tensors), not just masked.",
+      "result": "At 50% state removal, 2-6% higher accuracy than prior SSM state-pruning methods. Physically materialized on Mamba-3 SISO-443M, 1.72x throughput at batch 256 and 38% lower peak memory.",
+      "critique": "Largest reported model is 443M parameters; no evidence at billion scale or on hybrid SSM-attention models. Accuracy is reported as a gain over other pruning methods, not as a gap to the unpruned model, and the specific baselines and tasks are not named in the abstract. Calibration data needed for the least-squares fit is not described. Read from the arXiv listing abstract only.",
+      "authors": [
+        "Apurba Prasad Padhy",
+        "Fernando Camacho",
+        "Saibal Mukhopadhyay"
+      ],
+      "arxiv_id": "2612.40980"
+    },
+    {
+      "id": "godwit-burn-weights-for-kv",
+      "kind": "paper",
+      "title": "Godwit: Burning Model Weights for KV Cache During a Single Generation",
+      "url": "https://arxiv.org/abs/2612.40182",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "Godwit shrinks a nested model's weights mid-generation to free KV memory, adding 36,864 tokens of horizon on Qwen3-8B at batch 1",
+      "summary": "When the KV cache fills GPU memory, long generations must stop or evict context. Godwit uses a model with nested sub-configurations (smaller sub-models embedded in the full one) and, during a single generation, progressively drops weights to shrink to a smaller sub-model, giving the freed memory to the KV cache. The burn schedule is chosen by dynamic programming, treating it as finite-horizon control.",
+      "result": "Extends the generation horizon by exactly the predicted 36,864 tokens on Qwen3-8B at batch 1 and by 19,455 tokens per sequence on Gemma 3n E4B at batch 16. On 4k-token problems, solves 62% vs 36% for SnapKV eviction.",
+      "critique": "Quality cost of running later tokens on a smaller sub-model is not isolated in the abstract; the only accuracy comparison is against one eviction baseline (SnapKV), not KV quantization or offloading. Requires nested sub-configurations, which standard checkpoints like Qwen3-8B do not ship with, and the abstract does not say how they were obtained. Read from the arXiv listing abstract only.",
+      "authors": [
+        "Hossein Jamali",
+        "Frederick C. Harris Jr."
+      ],
+      "arxiv_id": "2612.40182"
+    },
+    {
+      "id": "kvsteer-moe-kv-precision",
+      "kind": "paper",
+      "title": "KVSteer: Configuration-Aware Mixed-Precision KV Cache Allocation for Sparse MoE Models",
+      "url": "https://arxiv.org/abs/2612.40477",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "KVSteer searches whole KV-cache precision configs for sparse MoE models by end-to-end feedback; 7.2% lower KL than best baseline at 5 bits",
+      "summary": "Mixed-precision KV-cache quantization usually assigns bits per layer from local reconstruction error. The authors argue that in sparse MoE models local error does not predict end-to-end quality, so KVSteer searches over whole precision configurations across layer groups, scoring each by functional (end-to-end output) feedback, and speeds up that search.",
+      "result": "At an average of 5 bits, 7.2% lower average KL divergence to the full-precision model than the strongest local-sensitivity baseline; 3.31x forward-pass speedup during the configuration search.",
+      "critique": "Gains are reported as relative KL, not downstream accuracy or memory/throughput at serving time; which MoE models and baselines were used is not stated in the abstract. 7.2% lower KL may be small in practice. Search cost in absolute terms is not given. Read from the arXiv listing abstract only.",
+      "authors": [
+        "An He",
+        "Yao Wang",
+        "Haibin Zhang",
+        "Yufei Cheng"
+      ],
+      "arxiv_id": "2612.40477"
+    },
+    {
+      "id": "dualgate-early-stop-reasoning",
+      "kind": "paper",
+      "title": "DualGate: Early Stopping for Reasoning Language Models via Selective KV Cache Probing",
+      "url": "https://arxiv.org/abs/2612.41054",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "DualGate stops reasoning early via a redundancy gate plus KV-cache probe: 72.1% fewer tokens on GSM8K, Qwen3.5-9B (offline replay)",
+      "summary": "Reasoning models often keep thinking after they already have the answer. DualGate uses two gates: a cheap redundancy detector built from representation drift, relative KV norm and cache similarity, and, only when that fires, a learned read-only probe over the full-attention KV cache that predicts whether stopping now would yield a correct answer.",
+      "result": "In offline replay on Qwen3.5-9B, saves 72.1%, 43.1% and 13.8% of total tokens on GSM8K, MATH-500 and AIME, with accuracy-change lower bounds above -1 percentage point. A live test on 16 paired problems at a 2K token cap gave a 1.59x speedup.",
+      "critique": "Main results are offline replay of recorded traces, not live decoding; the live test is only 16 problems. Single model. No comparison against existing early-exit methods (e.g. confidence- or answer-consistency-based stopping) in the abstract. Savings shrink sharply on the hardest benchmark (13.8% on AIME). Read from the arXiv listing abstract only.",
+      "authors": [
+        "Deyu Kong",
+        "Ping Yu"
+      ],
+      "arxiv_id": "2612.41054"
+    },
+    {
+      "id": "vllm-0-36-0",
+      "kind": "release",
+      "title": "vLLM v0.36.0",
+      "url": "https://ai.info/news/vllm-0-36-0-inference-release",
+      "source": "ai.info (secondary)",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "vLLM 0.36.0: Qwen4 MoE on NVIDIA/ROCm/XPU, FlashAttention 4 FP8-KV on Hopper, NVFP4 KV cache; 1,055 commits from 427 contributors",
+      "summary": "Released 25 Dec 2026. Adds Qwen4 MoE support on NVIDIA, AMD ROCm and Intel XPU (with NVFP4 and W8A8 presets), plus Molmo3, ZAYA1.5-8B-Diffusion with self-speculative decoding and other models. New attention backends: FlashAttention 4 for native FP8-KV attention on Hopper (SM90), a CAKE backend on FlashInfer's Cake FMHA, and XPU_ATTN on Intel. An NVFP4 KV cache for full-attention layers, paired with FP8 for sliding-window layers. The Rust frontend gains Anthropic-style /v1/messages endpoints, beam search and gRPC KV-cache event streaming. Wheels move to CUDA 13.2.",
+      "result": "Per the coverage, GLM-5.3-Flash end-to-end throughput rises 11.8-12.0% with full specialized decode on Hopper and 4.2% with grouped CuTeDSL MoE; the Triton top-k/top-p sampler is claimed about 3x faster.",
+      "critique": "Rests on secondary coverage: the official GitHub release notes could not be fetched in this run. Performance figures are from individual PR benchmarks, not end-to-end release benchmarks, and their hardware and batch settings are not given. The coverage lists no breaking changes, which may be incomplete; check the official notes before upgrading."
+    },
+    {
+      "id": "bit-plane-law-quantization",
+      "kind": "paper",
+      "title": "How Many Bits Does Intelligence Need? A Three-Term First-Principles Law Connecting Bit-Plane Arithmetic, Fisher Water-Filling, and Decision Flips",
+      "url": "https://arxiv.org/abs/2612.40897",
+      "source": "arXiv",
+      "category": "efficiency",
+      "on_focus": true,
+      "headline": "Closed-form law for the minimum bit-width that keeps LLM decision flips below a target; claims 1.193 bits/param saved at a 0.5% flip target",
+      "summary": "Low-bit LLM quantization usually picks bit-widths empirically. This paper derives a closed-form expression for the minimum average bit-width needed to keep the per-sample rate of changed decisions (flips) under a target, combining three terms: bit-plane encoding efficiency, Fisher-curvature water-filling (allocating bits where loss curvature is high) and margin geometry of the model's decisions. Code, a 6-second CPU verification script and 216 raw result files are released.",
+      "result": "On a pre-registered test, the law's allocation saves 1.193 bits per parameter at a 0.5% decision-flip target; tested on several open LLMs with MMLU and GSM8K.",
+      "critique": "Single-author 8-page paper; the abstract does not say what the 1.193-bit saving is measured against (uniform bit-width, or a specific mixed-precision method) or which models were used. Decision flips on multiple-choice/short-answer benchmarks are a narrow proxy for generation quality, and no kernel or real-memory results are reported. Read from the arXiv listing abstract only.",
+      "authors": [
+        "Keyao Zhang"
+      ],
+      "arxiv_id": "2612.40897"
+    },
+    {
+      "id": "cdlm-solver-diffusion-lm-sampling",
+      "kind": "paper",
+      "title": "CDLM-Solver (training-free sampler for continuous diffusion language models)",
+      "url": "https://arxiv.org/abs/2612.41338",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "CDLM-Solver samples 1024-token passages from continuous diffusion LMs in 16 evaluations, ~45x fewer than 1024-step native sampling",
+      "summary": "Continuous diffusion language models need many denoising steps per passage, which erases their parallel-decoding advantage. CDLM-Solver is a training-free sampler for continuous diffusion LMs that cuts the number of function evaluations without retraining the model.",
+      "result": "Generates 1024-token passages in 16 function evaluations, about 45x faster than 1024-step native sampling, while more than halving generative perplexity at higher within-sample entropy.",
+      "critique": "Baseline is the model's own native sampler, not other fast diffusion samplers; generative perplexity judged by another LM is a weak quality measure, and no downstream task results are given. The title shown here is descriptive, not the paper's full title, since the listing, which was read only in summary; check the exact title and authors on arXiv. Read from the arXiv listing abstract only.",
+      "arxiv_id": "2612.41338"
+    }
+  ]
+}
