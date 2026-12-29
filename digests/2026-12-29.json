@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-29",
+  "generated_at": "2026-12-29T09:45:00+08:00",
+  "notes": "Tuesday in Taipei. arXiv's Christmas schedule batched submissions from Thu 24 Dec 14:00 ET to Mon 28 Dec 14:00 ET into one announcement at 20:00 ET Mon 28 Dec (09:00 Taipei today, per arXiv's blog post), so that batch was only about 20 minutes old when this run started. Every cs.LG, cs.CL and cs.AI listing served was still a stored copy of the Friday 25 December 2026 listing or older, so papers again come from that listing, from abstracts not covered earlier: cs.LG /new characters 100K-300K and 700K-800K (mostly replacements), cs.CL 400K-500K (all replacements) and cs.AI 100K-300K. ESPA (2612.29160, 17 Dec) was found through papers.cool. Paper figures rest on listing abstracts, papers.cool and alphaXiv summaries read through a summarizing fetch; no arXiv abstract or PDF page could be opened, so check figures against the papers. Skipped because the fetch approval was not answered: arXiv abstract pages for 2612.41057, 2612.41318, 2612.41241 and 2612.39911 (details came from alphaXiv/papers.cool or the listing instead), and zefancai.com (the LastKV project page, so LastKV numbers rest on secondary coverage). One GitHub page (xubin04/efficient-ai-arxiv-daily) hit the fetch service's rate limit and was not retried. No usable Hugging Face daily-papers or Hacker News front page turned up through search. Also seen but not included: EpiC on-policy self-distillation (2612.40749), Self Decision Distillation to a single-pass student (2612.41022), CREMA ratio-free LLM RL (2612.40955), Loop or Ask on looped decision models (2612.40766), v2 replacements of LigerMoE (2612.13720) and 2DSD (2612.35772), both covered in earlier digests, and OpenMOSS ETA-RL-27B robot agent.",
+  "items": [
+    {
+      "id": "subcubic-llm-strassen-matmul",
+      "kind": "paper",
+      "title": "Faster Inference and Training of Large Language Models using Strassen-like Matrix Multiplication Algorithms",
+      "url": "https://arxiv.org/abs/2612.40290",
+      "source": "arXiv",
+      "category": "efficiency",
+      "on_focus": true,
+      "headline": "SubCubic-LLM runs LLM training and serving on Strassen-like matmul: up to 28% lower P90 prefill vs vLLM, 12% faster training vs FSDP on H200",
+      "summary": "Sub-cubic (Strassen-like) matrix multiplication is asymptotically cheaper than standard GEMM, but dropping existing sub-cubic libraries into LLMs loses most of the gain. SubCubic-LLM is presented as a full system for LLM training and inference on sub-cubic matmul, with four pieces: quantization schemes that reduce the extra numerical error of sub-cubic matmul at small number formats; fusing the sub-cubic matmul with the following activation and quantization; overlapping it with communication; and caching the weight-side summations that Strassen-type algorithms need, managed alongside the KV cache.",
+      "result": "On three LLMs on H200 GPUs, with what the abstract calls negligible accuracy loss: training time down by up to 12% vs PyTorch FSDP, P90 prefill latency down by up to 28% and P90 decode latency down by up to 10% vs vLLM.",
+      "critique": "Single author. The abstract does not name the three models, their sizes, the batch sizes or the number formats, and 'negligible' accuracy loss is not quantified, which matters because sub-cubic algorithms trade numerical stability for FLOPs. All figures are 'up to'; medians and the share of the gain from fusion and overlap (which also help ordinary GEMM) versus the algorithm itself are not given. No comparison against an equally fused cuBLAS/CUTLASS baseline is mentioned. Summary is from the arXiv abstract page (stored copy).",
+      "authors": [
+        "Abhinav Jangda"
+      ],
+      "arxiv_id": "2612.40290"
+    },
+    {
+      "id": "fermion-neutrino-2",
+      "kind": "release",
+      "title": "Fermion Research Neutrino-2 (26.4B looped reasoning model compressed to 4.8 GB)",
+      "url": "https://huggingface.co/FermionResearch/Neutrino-2",
+      "source": "Hugging Face model card",
+      "category": "efficiency",
+      "on_focus": true,
+      "headline": "Fermion's Neutrino-2 compresses 26.4B looped Inkling-2-Mini to a 4.8 GB file, 131K context; card reports 98.8% of official avg on 9 tests",
+      "summary": "Neutrino-2 is a 26.4B-parameter looped-architecture model derived from Thinking Machines' Inkling-2-Mini, compressed 10.87x to 4.80 GB (vs 52.14 GB at 16-bit and 19.53 GB for the official release), with a 131,072-token context and a speculative-decoding head. Weights are under the Fermion Community License 1.1 (free below US$1M revenue/funding); the Collider runtime and CLI are Apache-2.0. A Fermion post embedded in Tom's Hardware coverage dates the open release to 23 Dec 2026.",
+      "result": "Publisher-run average over nine benchmarks: 86.97% vs 88.01% for official Inkling-2-Mini (98.8% retained); ties or beats it on MATH-500, HumanEval+, MGSM and BFCL, but drops on GPQA-Diamond (78.79% vs 85.61%), IFEval (89.65% vs 92.98%) and MMLU-Pro (82.20% vs 84.05%). Claimed 102.1 tok/s on a fanless 16 GB M5 MacBook Air with the speculative head (44.4 without) and 2,073 tok/s at batch 288 on one H100.",
+      "critique": "All accuracy numbers are Fermion's own; comparisons with other sub-2-bit models partly use figures reported from other suites. The compression method itself is not described on the card, and the Fermion-KV component ships only as a compiled binary, so 'open source' is contested. Tom's Hardware (26 Dec) relays user reports of repetition and tool-call loops (one logged 164 repeats of the same command) despite Fermion's claim of no loops in 11,689 prompts; user speeds vary widely (15-102 tok/s). The speculative head turns off above 32K context.",
+      "authors": [
+        "Fermion Research"
+      ]
+    },
+    {
+      "id": "lastkv-last-layer-kv-cache",
+      "kind": "release",
+      "title": "LastKV: Last Layer KV Cache is All You Need (code and checkpoints)",
+      "url": "https://github.com/Zefan-Cai/LastKV",
+      "source": "GitHub",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "LastKV repo releases code and checkpoints (8B base LLM, Wan 1.3B/14B video, novel-view-synthesis) for 'Last Layer KV Cache is All You Need'",
+      "summary": "LastKV changes the attention architecture so that every layer attends to the last layer's KV cache of the already-completed context instead of keeping its own per-layer cache, which makes long-term cache size trend toward 1/L of a standard Transformer and adds recurrence across time and depth. The repository ships PyTorch SDPA code (no FlashAttention needed) and checkpoints: LastKV-LLM-8B-Base (8K pretraining checkpoint plus a 256K long-context revision), LastKV-Wan-1.3B and -14B video models, and DL3DV/Objaverse novel-view-synthesis models. Per AGI Hunt's summary of an X post (28 Dec), the work is by Zefan Cai (UW-Madison) with Adobe, a COLM 2026 workshop spotlight.",
+      "result": "Per secondary coverage (AGI Hunt), not the repository: a 3B model at 128K context drops from 36 GiB to 3.75 GiB of KV cache (~10x), a 1.3B video model from 11.2 to 2.0 GiB; RULER at 124M scale 20.05 vs 16.52 for a standard Transformer; ~1.1x training overhead.",
+      "critique": "The repository page has no numbers, and the project page/PDF could not be opened in this run, so all quantitative claims rest on secondary coverage of a social-media post. AGI Hunt notes that a student announced it as 'solving KV cache' and collaborators called that over-hyped. Retrieval-heavy long-context quality at 8B, and comparisons against other cross-layer sharing schemes (e.g. YOCO, CLA, KVSharer), are not shown in anything read here. The repo page was a stored copy from 4 Nov, so the release is not new this week; the coverage is."
+    },
+    {
+      "id": "pcli-sparse-attention-indexer",
+      "kind": "paper",
+      "title": "A Progressively Compensated Linear Indexer for Sparse Attention",
+      "url": "https://arxiv.org/abs/2612.41318",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "PCLI sparse-attention indexer cuts attention output error from 0.162% to 0.035% at equal scoring budget on GLM-5.3, 24 LongBench v2 contexts",
+      "summary": "Indexer-based sparse attention (DeepSeek-style) must decide which keys get full scoring. The authors observe that a few index heads can find the candidate keys even though they cannot pick the final attention set alone. PCLI does a linear scan using activation rates from already-completed query blocks; the PCLI-dagger variant then restores nonlinear responses on successively smaller key pools, ordering heads by how much their residuals varied across keys in the previous block.",
+      "result": "On 24 held-out LongBench v2 contexts with GLM-5.3, PCLI-dagger reduces mean relative attention output error from 0.162% to 0.035% at the same estimated scoring budget as direct reranking; freezing the first head order gives 0.036%.",
+      "critique": "One model and 24 contexts. The metric is attention-output error, not end-task accuracy, latency or throughput, so the practical benefit is unshown; the 'estimated' scoring budget is not a measured wall-clock cost. The baseline label for the 0.162% figure is inferred from the budget-matched comparison. Summary from papers.cool and the arXiv listing; the abstract page was not opened.",
+      "authors": [
+        "Gramsci Li",
+        "Heng Xu",
+        "Lele Yang",
+        "Zhu Meng",
+        "Fei Su",
+        "Zhicheng Zhao"
+      ],
+      "arxiv_id": "2612.41318"
+    },
+    {
+      "id": "espa-trillion-moe-consumer-devices",
+      "kind": "paper",
+      "title": "ESPA: An Efficient and Secure Personal Assistant Powered by Trillion-Parameter Models on Consumer Devices",
+      "url": "https://papers.cool/arxiv/2612.29160",
+      "source": "papers.cool (arXiv)",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "ESPA runs a 1.6T-parameter model on a 24 GB laptop GPU and a 748B one on a 12 GB phone, claiming up to 15x faster decoding than oMLX",
+      "summary": "On-device inference system for MoE models far larger than device memory. LUMI is a hierarchical expert-caching engine that spreads weights across GPU memory, host RAM and storage, chunks input tokens, overlaps data movement with compute and predicts cache reuse, while staying bit-exact. Log-Structured Context reuses the cache incrementally across turns, and FusedSearch merges multi-round retrieval into one bounded call; sensitive-data access runs sandboxed.",
+      "result": "Runs a 1.6T-parameter model on a laptop with a 24 GB GPU and a 748B model on a phone with 12 GB of memory (2.1x and 16x larger than prior local systems), up to 15x faster decoding than oMLX, follow-up time-to-first-token from 3 s to under 0.1 s, and 6.3x less retrieved text returned to the model.",
+      "critique": "The abstract gives no absolute tokens/s; AGI Hunt's coverage cites about 2.07 tok/s on the laptop, which is slow for interactive use. 'Up to 15x' vs oMLX is a single favourable baseline; comparisons with llama.cpp expert offloading or other MoE-offload systems are not stated. Expert-cache hit rates depend on workload and routing locality, and the phone result's model and quantization are not given here. Read from papers.cool (abstract only), submitted 17 Dec; not covered in earlier digests.",
+      "authors": [
+        "Zhixuan Liu",
+        "Ziyue Xu",
+        "Yixing Zhang",
+        "Zhuoyu Wu",
+        "Yufan Deng",
+        "Ruiyang Si",
+        "Kewei Zhang",
+        "Zhen Dong",
+        "Yuqi Su",
+        "Daquan Zhou"
+      ],
+      "arxiv_id": "2612.29160"
+    },
+    {
+      "id": "duetq-low-bit-ptq",
+      "kind": "paper",
+      "title": "DuetQ: Jointly Optimizing Codebooks and Assignments for Low-Bit Post-Training Quantization",
+      "url": "https://arxiv.org/abs/2612.41241",
+      "source": "arXiv",
+      "category": "efficiency",
+      "on_focus": true,
+      "headline": "DuetQ jointly solves codebooks and assignments for low-bit PTQ with exact subproblem solutions, tested on 1B-14B LLMs and 4-bit DiTs",
+      "summary": "Low-bit post-training quantization usually alternates heuristically between fitting a codebook (or affine scale) and assigning weights to it. DuetQ reformulates layer-wise reconstruction so the continuous loss is decoupled from the discrete quantization step; both resulting subproblems have exact solutions for affine quantizers and for non-uniform scalar codebooks. The authors prove convergence with an asymptotic R-linear rate, and extend the method to diffusion transformers.",
+      "result": "On three LLMs from 1B to 14B parameters, the abstract reports better perplexity and average zero-shot accuracy than competing PTQ baselines at extremely low bit widths, and full-precision-like image fidelity for diffusion transformers at 4-bit weights. Released checkpoints are Mistral-7B and PixArt-Sigma. No margins are stated in the abstract.",
+      "critique": "Neither the named baselines nor the bit widths nor any numbers appear in the abstract, so the size of the gain is unknown from what was read. Non-uniform scalar codebooks need lookup-based kernels; no kernel speed or memory measurements are mentioned. Small model range (up to 14B). Summary from papers.cool and the arXiv listing.",
+      "authors": [
+        "Zhexuan Gu",
+        "Zonglin Yang",
+        "Guan Wang",
+        "Yancheng Yuan"
+      ],
+      "arxiv_id": "2612.41241"
+    },
+    {
+      "id": "rankkv-matthew-split-kv-retention",
+      "kind": "paper",
+      "title": "Reversing the Matthew Split in KV Retention",
+      "url": "https://arxiv.org/abs/2612.41245",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "RankKV: training-free re-ranking behind H2O/SnapKV KV eviction aimed at prompts that greedy single-score eviction badly damages",
+      "summary": "The authors report that greedy KV-cache eviction on one score (e.g. accumulated attention) gives a bimodal 'Matthew split': some prompts match or beat the full cache while others degrade sharply, which they attribute to a local optimum of single-surrogate greedy selection. RankKV is a training-free post-process that re-ranks the host compressor's keep set using several criteria while keeping a minimum share of the host's attention score, so it can sit behind H2O, SnapKV and similar methods.",
+      "result": "The abstract claims a positive gain across a wide range of settings when placed behind mainstream compressors, leaving already-good prompts intact and substantially improving badly damaged ones; no numbers, models or cache budgets are given in the abstract.",
+      "critique": "No quantitative results in anything read, so gains cannot be sized. H2O and SnapKV are hosts, not competitors; comparison with stronger recent eviction methods is not mentioned. Re-ranking overhead on prefill/decode latency is not stated. Code is at a linked GitHub repo (WuGL-CS/RankKV), not opened. Summary from papers.cool and the arXiv listing.",
+      "authors": [
+        "GuoLi Wu",
+        "Zeyi Wen"
+      ],
+      "arxiv_id": "2612.41245"
+    },
+    {
+      "id": "heterogeneous-diloco-amd-nvidia",
+      "kind": "paper",
+      "title": "Scalable Decentralized Training on Heterogeneous GPU Clusters",
+      "url": "https://arxiv.org/abs/2612.39911",
+      "source": "arXiv",
+      "category": "training",
+      "on_focus": true,
+      "headline": "DiLoCo extended to unequal-size, mixed AMD/NVIDIA clusters; cross-vendor runs match a homogeneous run in the authors' tests",
+      "summary": "DiLoCo-style low-communication training assumes equal-sized workers on the same hardware. This paper extends it to clusters of unequal size and to mixed AMD and NVIDIA GPUs, so that each site runs local steps at its own pace and outer synchronization accounts for the imbalance.",
+      "result": "Per the listing abstract: cross-vendor runs match a homogeneous run, and in an 8:1 cluster-size setting every proposed variant reaches lower perplexity than an equal-sized synchronous DiLoCo baseline.",
+      "critique": "Only the listing abstract was read (the abstract page fetch was not approved), so model size, token budget, perplexity values and wall-clock gains are unknown here. 'Matches a homogeneous run' says nothing about throughput utilisation of the slower site. The 8:1 comparison against an equal-sized synchronous baseline may not be compute-matched.",
+      "arxiv_id": "2612.39911"
+    },
+    {
+      "id": "gencomp-layerwise-gradient-compression",
+      "kind": "paper",
+      "title": "Layer-wise Adaptive Gradient Compression with Generalized Error Estimation",
+      "url": "https://arxiv.org/abs/2612.40589",
+      "source": "arXiv",
+      "category": "training",
+      "on_focus": true,
+      "headline": "GenComp (ICLR 2027) picks per-layer gradient compression ratios for data-parallel training from a generalized error estimate",
+      "summary": "Gradient compression reduces communication in data-parallel training, and layer-wise adaptive schemes (e.g. L-GreCo) choose a different compression level per layer. GenComp chooses per-layer ratios using a generalized estimate of the compression error rather than compressor-specific heuristics. The University of Oslo group page (18 Dec) reports acceptance at ICLR 2027.",
+      "result": "Abstract and the group's news page report significantly higher compression ratios than recent layer-wise adaptive schemes at similar model performance; no figures, models or datasets are given in either.",
+      "critique": "No numbers in anything read. Whether higher compression translates into wall-clock speedup depends on network bandwidth and overlap with compute, which is not described. Model scale is unknown from the abstract; gradient compression gains often shrink with fast interconnects. Authors per the UiO news page.",
+      "authors": [
+        "Adrian Duric",
+        "Preben Nicholai Castberg",
+        "Oskar Høgberg Simensen",
+        "Ola Karlstad",
+        "Kristoffer Knutsen Wickstrøm",
+        "Christina Runkel",
+        "Ali Ramezani-Kebrya"
+      ],
+      "arxiv_id": "2612.40589"
+    },
+    {
+      "id": "nesterov-policy-optimization",
+      "kind": "paper",
+      "title": "Nesterov Policy Optimization",
+      "url": "https://arxiv.org/abs/2612.41057",
+      "source": "arXiv",
+      "category": "training",
+      "on_focus": false,
+      "headline": "Microsoft Research's NPO: ratio-free off-policy LLM RL with a lookahead anchor policy, aimed at stability under FP4 asynchronous training",
+      "summary": "Off-policy RL for LLMs with asynchronous rollouts, stale policies and training-inference mismatch tends to collapse (GRPO, score centering) or drift on general text. NPO, derived from Policy Mirror Descent, regularizes updates toward a moving anchor policy built from a slow parameter average plus a Nesterov-style lookahead, and uses an objective without importance ratios.",
+      "result": "The abstract reports no numbers. Per alphaXiv's summary of the paper body: on Countdown with Qwen3.6-35B-A3B under FP4 asynchronous training, peak Pass@1 of 83.98% vs 68.16% for the strongest baseline (GSPO); ablations on Qwen3.5-2B.",
+      "critique": "Each configuration was run once, so results are not seed-averaged, and the headline number is a peak rather than final accuracy. Countdown is a narrow task; the abstract's broader claims over reasoning and agentic benchmarks were not checked. Off-focus for this digest (an RL algorithm), included for its low-precision asynchronous training setting. Read via alphaXiv; the arXiv abstract page was not opened.",
+      "authors": [
+        "Yuzhong Zhao",
+        "Lingjie Jiang",
+        "Yilin Jia",
+        "Xun Wu",
+        "Daixuan Cheng",
+        "Tengchao Lv",
+        "Zhiliang Peng",
+        "Shaohan Huang",
+        "Li Dong",
+        "Lei Cui",
+        "Furu Wei"
+      ],
+      "arxiv_id": "2612.41057"
+    },
+    {
+      "id": "nvidia-frontier-open-model-plan",
+      "kind": "news",
+      "title": "Jensen Huang says Nvidia will become a frontier open-model company",
+      "url": "https://cryptobriefing.com/nvidia-plans-frontier-ai-model-company/",
+      "source": "Crypto Briefing",
+      "category": "other",
+      "on_focus": false,
+      "headline": "Report: Huang says Nvidia will pre-train open frontier base models for partners to fine-tune; first Nemotron 4 model expected early 2027",
+      "summary": "In a 22 Dec interview reported on 26 Dec, Huang said Nvidia plans to become a 'frontier AI model company' building open models across five families (Nemotron for language, Cosmos, Groot, Alpamayo, BioNeMo), with Nvidia doing base pre-training and partners such as Mistral, Perplexity and Cognition doing fine-tuning and RL. He acknowledged Nvidia trails in language models. The report says the first Nemotron 4 model is expected in early 2027.",
+      "critique": "Rests on secondary coverage; no Nvidia announcement or transcript was found by search, and the report does not name the interview venue (another digest attributes it to the No Priors podcast). Statements of intent, not a release; no sizes, compute budgets or dates beyond 'early 2027'. Off-focus, included for its bearing on the open-weight model pipeline."
+    }
+  ]
+}

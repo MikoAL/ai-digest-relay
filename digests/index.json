@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-28T09:52:19+08:00",
+  "updated_at": "2026-12-29T09:45:00+08:00",
   "digests": [
+    {
+      "date": "2026-12-29",
+      "item_count": 11,
+      "on_focus_count": 9,
+      "top_headline": "SubCubic-LLM runs LLM training and serving on Strassen-like matmul: up to 28% lower P90 prefill vs vLLM, 12% faster training vs FSDP on H200",
+      "json": "digests/2026-12-29.json",
+      "md": "digests/2026-12-29.md"
+    },
     {
       "date": "2026-12-28",
       "item_count": 10,
