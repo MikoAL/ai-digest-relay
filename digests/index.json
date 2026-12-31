@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-30T09:30:05+08:00",
+  "updated_at": "2026-12-31T09:45:00+08:00",
   "digests": [
+    {
+      "date": "2026-12-31",
+      "item_count": 12,
+      "on_focus_count": 12,
+      "top_headline": "TetraBack corrects an STE bias in MXFP4 W4A4 training, cutting the activation-quantization loss gap up to 41% on 3B-94B MoEs",
+      "json": "digests/2026-12-31.json",
+      "md": "digests/2026-12-31.md"
+    },
     {
       "date": "2026-12-30",
       "item_count": 12,
