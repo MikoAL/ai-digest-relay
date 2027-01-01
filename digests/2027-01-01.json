@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "date": "2027-01-01",
+  "generated_at": "2027-01-01T09:40:01+08:00",
+  "notes": "Friday in Taipei (New Year's Day). Papers come from arXiv's Thursday 31 December 2026 listing (announced Wed 30 Dec 20:00 ET), which yesterday's digest could not reach; cs.LG /new and cs.CL /new were stored copies from 31 Dec 10:48-10:49 UTC, so any later announcement was not served. Read: cs.LG /new characters 0-300K of ~843K and cs.CL /new 0-100K of ~514K; the rest was not read. Paper figures and authors rest on listing abstracts read through a summarizing fetch; no arXiv abstract page could be opened (fetch approval not answered for 2612.48579, 2612.49109, 2612.49105), so check figures against the papers. Also skipped because the fetch approval was not answered: the Hugging Face model card riverai-org/River-1-Base (River figures come from River's own blog) and AMD's ROCm blog post on Octave KV (that item rests on AI.info coverage). No usable Hugging Face daily-papers or Hacker News front page turned up through search. Dory2.0 4B's arXiv tech report (2612.47240) appeared in this listing but the release was covered on 25 Dec and it is not repeated. Also seen but not included: Foresighter soft-draft second pass (2612.47510), DStretch longer block-diffusion drafters (2612.47706), ADAPTIVE compressed offline distillation (2612.47858), SM-OPD style-matched on-policy distillation (2612.47903), FP8 precision trap in continual low-precision adaptation (2612.48059), ScAn-BO scaling-law fitting (2612.47552), AdaWrite TTT write-depth routing (2612.48634), BrowSA sparse attention for web agents (2612.47797), Unsloth 2-bit Qwen4 quants and Moore Threads S6000/T1000 GPUs (news).",
+  "items": [
+    {
+      "id": "river-1-base-2-66t-moe",
+      "kind": "release",
+      "title": "River-1-Base: a 2.66T-parameter open-weight MoE base model",
+      "url": "https://river.ai/river-1-base",
+      "source": "River AI blog",
+      "category": "architecture",
+      "on_focus": true,
+      "headline": "River AI releases River-1-Base: 2.66T-param MoE (52.8B active), 1M native context, pretrained on 15.42T tokens with 2,304 GB300s",
+      "summary": "Released 31 Dec. 62 layers, all sparse latent MoE (no dense layers): 1,536 routed SwiGLU experts per layer, top-16 active, plus 2 shared experts; 50.4x total/active sparsity. Attention is a 3:1 hybrid: 46 sliding-window GQA layers (window 2,048) and 16 global Projected-MLA layers; native 1,048,576-token context. Adds Engram conditional-memory tables at layers 1 and 30 (about 235B parameters). Trained on 15.42T tokens on 2,304 NVIDIA GB300 GPUs (about 1.38M GPU-hours, roughly 60 days, a team of 4) at 57.3% sustained BF16-equivalent MFU at 16K context and 97.7% median 24h goodput. Base checkpoint only (no instruct model). License allows commercial use and distillation but requires derivatives to carry 'River' in their name.",
+      "result": "Company-reported base-to-base vs DeepSeek-V4-Pro-Base (33T tokens): MATH 4-shot 82.18% vs 71.24%, GPQA Diamond 57.07% vs 51.52%, MMLU-Pro 5-shot 74.34% vs 71.98%, SWE-bench Verified (execution) 59.91% vs 44.40%, LiveCodeBench 43.17% vs 39.43%, LongBench-v2 at 256K 50.50% vs 47.71%. It trails River-0-Base on HumanEval+ (64.63% vs 67.07%).",
+      "critique": "All numbers are self-reported on River's own harness, and several tables (bits-per-byte) use a private eval set; nothing is independently reproduced yet. The comparison set is mostly base models River chose; the cost figure (~$7.5M) assumes an example $5.45/GPU-hour rate. The Hugging Face model card could not be opened in this run, so checkpoint details (shards, NVFP4/MXFP8 eval precision) rest on secondary coverage. At ~5.3 TB in BF16 the model is out of reach for most academic users, and the name-carrying license clause is unusual."
+    },
+    {
+      "id": "mambamolt-lowrank-ssm-state",
+      "kind": "paper",
+      "title": "MambaMolt: Low-Rank Recurrent State Truncation with Iterative SVD Update for Memory-Efficient Hybrid Mamba Inference",
+      "url": "https://arxiv.org/abs/2612.48579",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "arxiv_id": "2612.48579",
+      "authors": [
+        "Woojin Hyun",
+        "Yongwoo Lee",
+        "Sangjin Kim"
+      ],
+      "headline": "MambaMolt keeps hybrid-Mamba states as low-rank SVD factors, 1.3-2.0 effective bits/element; up to 1.62x decode on Nemotron Nano 9B v2",
+      "summary": "In hybrid Mamba LMs the per-sequence SSM state becomes a serving-memory bottleneck at large batch. MambaMolt keeps each recurrent state as truncated low-rank factors and updates them with an iterative/incremental SVD as tokens arrive, instead of storing the full FP16/FP32 state matrix. Figures and authors rest on the arXiv listing abstract read through a summarizing fetch; the abstract page and PDF were not opened.",
+      "result": "About 1.3-2.0 effective bits per state element. On three hybrids, 64K retrieval and a four-task reasoning average stay within 0.25 and 2.0 points of the FP32-state dense baseline. Decoding speedup up to 1.62x on Nemotron Nano 9B v2 (mean rank 4) and peak throughput 2.59x on Nemotron 3 Super 120B, both vs FP16-state dense.",
+      "critique": "Baselines are the uncompressed state only; no comparison with simple state quantization (e.g. INT4/INT8 states) at matched bytes is visible in the abstract. 'Within 2.0 points' on reasoning is not negligible, and only three hybrid models and four reasoning tasks are reported. Speedups depend on memory-bound, large-batch settings; SVD-update overhead at small batch is not stated in the abstract."
+    },
+    {
+      "id": "qdecay-query-dependent-decay",
+      "kind": "paper",
+      "title": "Learning When to Forget at Long Contexts",
+      "url": "https://arxiv.org/abs/2612.49109",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "arxiv_id": "2612.49109",
+      "authors": [
+        "Jatin Prakash",
+        "Aviv Bick",
+        "Luke McDermott",
+        "Rajesh Ranganath",
+        "Albert Gu",
+        "Nimit Sohoni"
+      ],
+      "headline": "QDecay lets each query set its own recency-decay strength on top of ALiBi; stable perplexity to 16x train length, +17 pts RULER at 32K/64K",
+      "summary": "Fixed recency biases (ALiBi-style) extrapolate but forget distant tokens, while no bias helps retrieval but fails past the training length. Query-Dependent Decay (QDecay) predicts a per-query decay strength, from full ALiBi decay down to none, so retrieval queries can look far back while others stay local. Adds under 0.1% parameters. Figures and authors rest on the arXiv listing abstract read through a summarizing fetch; the abstract page and PDF were not opened.",
+      "result": "Perplexity stays stable through 16x the training length where other tested positional encodings degrade. On RULER at 32K and 64K it beats every baseline by at least 17 absolute points; after extension to 128K it more than doubles the strongest baseline's recall.",
+      "critique": "The abstract does not name the baseline set or model scale; results at small scale may not transfer to production long-context models that already use RoPE scaling plus long-context training. RULER is synthetic; no natural long-document benchmarks (e.g. LongBench) appear in the summary. Kernel compatibility (FlashAttention with a per-query bias) and its speed cost are not reported in the abstract."
+    },
+    {
+      "id": "wavefit-int4-kv-decode-kernel",
+      "kind": "paper",
+      "title": "WaveFit: Wave-Aware Split Selection for INT4 KV-Cache Decode Attention",
+      "url": "https://arxiv.org/abs/2612.48034",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "arxiv_id": "2612.48034",
+      "authors": [
+        "Hung-Wei Lai",
+        "Chih-Chung Hsu"
+      ],
+      "headline": "WaveFit INT4 KV decode-attention kernel: 2.87x median kernel speedup over FOSCAR on H200, 1.65-1.85x vLLM throughput",
+      "summary": "Split-KV (flash-decoding) kernels pick a split count that underfills GPU waves when batches mix short and long sequences. WaveFit uses smaller thread blocks and chooses splits per sequence with wave-aware occupancy modelling, so long sequences get more parallelism inside large mixed-length INT4-KV batches. Figures and authors rest on the arXiv listing abstract read through a summarizing fetch; the abstract page and PDF were not opened.",
+      "result": "Median kernel speedup 2.87x over FOSCAR on an NVIDIA H200; effective KV bandwidth rises from 1.56 to 3.89 TB/s. In vLLM, end-to-end throughput is 1.65-1.85x FOSCAR when long contexts fill the KV cache.",
+      "critique": "The only named baseline is FOSCAR; no comparison with FlashInfer or FlashDecoding++ INT4 paths is visible in the abstract. Results are on one GPU (H200) and a regime chosen to stress mixed lengths; gains with uniform-length batches are likely smaller. INT4 accuracy is inherited from the quantizer, not evaluated by the kernel work."
+    },
+    {
+      "id": "amd-octave-kv-3bit-moe",
+      "kind": "news",
+      "title": "AMD extends Octave KV 3-bit KV cache to sparse-attention MoE models on MI355X",
+      "url": "https://ai.info/news/amd-octave-kv-three-bit-cache-long-context-tests",
+      "source": "AI.info (coverage of AMD ROCm blog)",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "AMD Octave KV: 3-bit vLLM KV cache on MI355X keeps GSM8K within 1 pt for GLM-5.3, Kimi-K3.1, MiniMax-M3; up to 2.2x decode-cache capacity",
+      "summary": "Per a 30 Dec AMD ROCm blog post as reported by AI.info: Octave KV, a 3-bit KV-cache format for vLLM on AMD GPUs, rotates vectors before mapping dimensions to 3-bit codes with one scale per 64 dimensions. The post applies it to large sparse-attention MoE models in a disaggregated prefill/decode setup on Instinct MI355X; code is in vLLM PRs #74174-#74176.",
+      "result": "5-shot GSM8K within 1 point of the stock cache on GLM-5.3, Kimi-K3.1 and MiniMax-M3; needle retrieval 100% up to 967K tokens (GLM-5.3, Kimi-K3.1) and 508K (MiniMax-M3). Decode-cache capacity 2.2x / 1.77x / 1.57x; 276 vs 656 bytes per token for GLM-5.3 and Kimi-K3.1. AgentX throughput +76% / +29% / +59% in cases where the stock cache ran out of capacity; median TTFT 20-56% lower in highlighted results; up to 10% slower than stock on MiniMax-M3 under light load.",
+      "critique": "Rests on secondary coverage: the AMD blog post could not be opened in this run (fetch not approved), so figures are unverified against the primary source. Accuracy checks are GSM8K and needle-in-a-haystack only, which are weak probes of 3-bit KV damage on long reasoning; throughput gains come from capacity-limited configurations chosen by the vendor, and the light-load slowdown shows the overhead."
+    },
+    {
+      "id": "llada3-air-preview-diffusion-vlm",
+      "kind": "release",
+      "title": "inclusionAI LLaDA3.0-Air-Preview: 125B diffusion-drafted vision-language model",
+      "url": "https://ai.info/news/inclusionai-llada3-air-preview-125b",
+      "source": "AI.info (coverage of inclusionAI release)",
+      "category": "inference",
+      "on_focus": true,
+      "headline": "inclusionAI posts LLaDA3.0-Air-Preview, a 125B VLM on Ling-3.2-Air that drafts by block diffusion and verifies autoregressively",
+      "summary": "Weights published on Hugging Face on 30 Dec under MIT license, per AI.info. Built on Ling-3.2-Air (124B-total / 5.5B-active MoE, per OrcaRouter as cited by AI.info). 'Self-Spec' decoding: block diffusion drafts several tokens in parallel and an autoregressive pass verifies them, with one shared backbone and output head, so no separate draft model; trained on next-token prediction plus masked-block reconstruction, with a correction head that rescores drafts without another backbone pass. Native 262,144-token context, optional 4x YaRN to 1M (multimodal accuracy at 1M unverified per the card).",
+      "result": "inclusionAI-reported speedup vs autoregressive decoding of the same model: 3.27x end-to-end on general tasks, 2.44x per step on agentic tasks, 2.58x on vision-language tasks. Reported GPQA Diamond 86.11 vs 83.96 for Ling-3.2-Air, but LiveCodeBench v6 79.52 vs 83.92 (lower).",
+      "critique": "Rests on secondary coverage: the Hugging Face model card and inclusionAI page were not opened in this run. Preview release; all numbers are vendor-reported and not reproduced. The speedup baseline is plain AR decoding of the same model, not AR plus a standard speculative drafter (EAGLE/MTP), which is the relevant comparison; the LiveCodeBench regression suggests the hybrid objective costs some quality."
+    },
+    {
+      "id": "invarikv-bit-reproducible-serving",
+      "kind": "paper",
+      "title": "InvariKV: A Fast, Bit-Reproducible Inference System for Long Reasoning Chains",
+      "url": "https://arxiv.org/abs/2612.48839",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "arxiv_id": "2612.48839",
+      "authors": [
+        "Shankai Chen",
+        "Jun Ouyang",
+        "Zixiao Jin",
+        "Xin Dong",
+        "Siyu Zhu",
+        "Haisheng Fu",
+        "Jiachun Liao",
+        "Yang He",
+        "Jie Liang"
+      ],
+      "headline": "InvariKV: bit-identical LLM serving with a 4-bit evicting KV cache, 1.08-1.32x faster than vLLM's fastest non-reproducible mode",
+      "summary": "Deterministic serving modes in vLLM/SGLang are much slower than their default modes. InvariKV keeps outputs bit-identical across server load, step sizes and preemption by combining a 4-bit evicting KV cache, a multi-position attention kernel with fixed reduction order, and scheduling rules, aimed at long reasoning chains. Figures and authors rest on the arXiv listing abstract read through a summarizing fetch; the abstract page and PDF were not opened.",
+      "result": "At 4B, 1.59-1.68x faster than the authors' own engine with an FP8 cache, and 1.08-1.32x faster than vLLM's fastest non-reproducible mode on long chains under memory pressure; vLLM's and SGLang's reproducible modes are 8-10x slower than vLLM's fastest mode. The cache costs about 3% throughput; seed-averaged accuracy within 1.1 points of a full cache.",
+      "critique": "The win over vLLM comes largely from 4-bit eviction reducing memory pressure, not from reproducibility itself, and eviction changes outputs relative to a full-precision cache (reproducible, but not identical to the unmodified model). Reported at 4B scale; multi-GPU tensor-parallel determinism and larger models are not covered in the abstract."
+    },
+    {
+      "id": "pa-tree-sampling-aware-specdec",
+      "kind": "paper",
+      "title": "PA-Tree: Sparse CDF Distillation for Sampling-Aware Speculative Decoding",
+      "url": "https://arxiv.org/abs/2612.47627",
+      "source": "arXiv",
+      "category": "inference",
+      "on_focus": true,
+      "arxiv_id": "2612.47627",
+      "authors": [
+        "Runping Chen",
+        "Zeyong Cai",
+        "Fengrui Lei",
+        "Jianshe Zhang",
+        "Sijie Wang",
+        "Zheng Bian",
+        "Dabiao Huang",
+        "Zhe Liu",
+        "Yonghan Dong",
+        "Yaoyuan Wang"
+      ],
+      "headline": "PA-Tree distills the target's sparse token CDF to build sampling-aware draft trees; +14.5-16.2% tokens/round vs DSpine and DFlash2 chains",
+      "summary": "Draft trees are usually built from the drafter's top-k, which matches greedy decoding but not where temperature sampling actually lands. PA-Tree distills the target model's cumulative distribution over a sparse candidate set into the drafter and places tree nodes where sampled tokens are likely to fall. Figures and authors rest on the arXiv listing abstract read through a summarizing fetch; the abstract page and PDF were not opened.",
+      "result": "On Qwen3.8-27B over 3,030 requests and nine datasets with seven draft nodes: 14.50% and 16.15% more committed tokens per round than native DSpine and DFlash2 chains, 12.66% and 13.91% fewer verification rounds, and 9.48% and 8.53% higher throughput.",
+      "critique": "Baselines are chains, not tuned tree drafters such as EAGLE-3 dynamic trees at matched node budget, which would be the natural comparison for a tree method. One target model; throughput gains (~9%) are much smaller than acceptance gains, and sampling temperatures and batch sizes are not stated in the abstract."
+    },
+    {
+      "id": "switch-aux-loss-dead-experts",
+      "kind": "paper",
+      "title": "When a Load-Balancing Loss Rewards Dead Experts: Sharp Global Geometry of Switch Routing",
+      "url": "https://arxiv.org/abs/2612.49105",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "arxiv_id": "2612.49105",
+      "authors": [
+        "Kehan Liu",
+        "Zhaoyun Chen",
+        "Jingxi Wu",
+        "Xinqi Chen",
+        "Xianquan Yan"
+      ],
+      "headline": "Switch MoE balancing loss is minimised not by uniform routing but with ~half the experts unused; sub-1 values seen in released models",
+      "summary": "The Switch Transformer auxiliary loss N*sum(f_i*P_i) is widely assumed to be minimised (value 1) at uniform routing. The paper derives its exact global geometry: the infimum (about 4/N) is approached when tokens spread evenly over roughly half the experts while the rest receive none, so the loss can reward dead experts. Theorems are formally verified in Lean 4. Figures and authors rest on the arXiv listing abstract read through a summarizing fetch; the abstract page and PDF were not opened.",
+      "result": "Theoretical: infimum about 4/N rather than 1. Empirical: sub-1 loss values in layers of released Switch Transformer, Qwen, DeepSeek, LLM-jp, Trinity and Marco models, often together with unused experts.",
+      "critique": "Shows the pathology exists and appears in released checkpoints, but the abstract gives no training experiment measuring how much quality is lost or testing a corrected loss. Many recent MoEs use auxiliary-loss-free or sequence-level balancing, so practical impact on current recipes is unclear."
+    },
+    {
+      "id": "recovering-pruned-moe-expert-outputs",
+      "kind": "paper",
+      "title": "Recovering Pruned MoEs by Adapting Expert Outputs",
+      "url": "https://arxiv.org/abs/2612.47585",
+      "source": "arXiv",
+      "category": "efficiency",
+      "on_focus": true,
+      "arxiv_id": "2612.47585",
+      "authors": [
+        "Fufang Wen",
+        "Xiaoyu Dong",
+        "Yujie Chen",
+        "Zheng Fang",
+        "Guanlin Li",
+        "Chenbo Zeng",
+        "Haotong Qin"
+      ],
+      "headline": "Pruned-MoE recovery by rank-one expert-output corrections merged into weights beats router-only KD by 20.9 pts on held-out GSM8K (OLMoE)",
+      "summary": "Expert pruning recovery usually retrains only the router. This work instead learns per-expert channel scales or rank-one corrections to the surviving experts' outputs via next-token distillation from the unpruned model, then merges them into the expert weights, so inference cost is unchanged. Figures and authors rest on the arXiv listing abstract read through a summarizing fetch; the abstract page and PDF were not opened.",
+      "result": "On OLMoE, rank-one KD gains 20.9 points over Router KD on held-out GSM8K. Both expert-output methods beat Router KD in every paired run on GSM8K and SVAMP across three pruned models.",
+      "critique": "Evaluation is narrow (GSM8K and SVAMP, math word problems) and the strongest result is on small OLMoE; no general benchmarks (MMLU, code) or large MoEs appear in the abstract. The only baseline named is router KD, not LoRA fine-tuning of experts at similar parameter count."
+    },
+    {
+      "id": "block-recurrent-fbt-specdec",
+      "kind": "paper",
+      "title": "Block Recurrent Full-Bandwidth Transformer",
+      "url": "https://arxiv.org/abs/2612.47666",
+      "source": "arXiv",
+      "category": "architecture",
+      "on_focus": true,
+      "arxiv_id": "2612.47666",
+      "authors": [
+        "Max Yu",
+        "Zheyang Xiong",
+        "Xi Wang"
+      ],
+      "headline": "Block FBT restricts full-bandwidth recurrence to blocks so drafts verify in one pass; 897M model gets 1.6-2.9x spec-decode speedup",
+      "summary": "Full-Bandwidth Transformers (which feed higher-layer states back recurrently) break standard speculative decoding, since drafts cannot be verified in one parallel pass. Block FBT restricts the recurrence to small blocks so a block of draft tokens can be verified together. Figures and authors rest on the arXiv listing abstract read through a summarizing fetch; the abstract page and PDF were not opened.",
+      "result": "At 897M parameters, about 1.6-2.9x speedup with 4 drafts vs serial decoding, losing 0.6 and 1.9 points at 2 and 4 drafts. Standard FBT loses 5-11 points under speculative decoding unless a pipelined pass is added, which raises compute per token by about 70%.",
+      "critique": "Sub-1B scale only; the quality loss at 4 drafts (1.9 points) grows with draft length, and the comparison is mainly against the authors' own FBT variants, not against a standard Transformer of equal compute with the same drafter."
+    }
+  ]
+}

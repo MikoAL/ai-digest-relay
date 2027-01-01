@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-31T09:45:00+08:00",
+  "updated_at": "2027-01-01T09:40:01+08:00",
   "digests": [
+    {
+      "date": "2027-01-01",
+      "item_count": 11,
+      "on_focus_count": 11,
+      "top_headline": "River AI releases River-1-Base: 2.66T-param MoE (52.8B active), 1M native context, pretrained on 15.42T tokens with 2,304 GB300s",
+      "json": "digests/2027-01-01.json",
+      "md": "digests/2027-01-01.md"
+    },
     {
       "date": "2026-12-31",
       "item_count": 12,
