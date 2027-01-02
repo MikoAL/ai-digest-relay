@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2027-01-01T09:40:01+08:00",
+  "updated_at": "2027-01-02T09:45:00+08:00",
   "digests": [
+    {
+      "date": "2027-01-02",
+      "item_count": 11,
+      "on_focus_count": 11,
+      "top_headline": "Arcee Neo-Flash-Base: open 426B MoE (7.04B active), middle 24 of 48 layers looped 3x for 96-layer effective depth, 512K context",
+      "json": "digests/2027-01-02.json",
+      "md": "digests/2027-01-02.md"
+    },
     {
       "date": "2027-01-01",
       "item_count": 11,
